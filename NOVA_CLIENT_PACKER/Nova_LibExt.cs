@@ -163,8 +163,12 @@ function Nova::executeShellScriptGL()
 		{
 			return;
 		}
+
 		glColor4ub(0,0,0,255);
-		glRectangle(-640,0,16000,16000);
+		if($currentGUI != SPmainGUI)
+		{
+			glRectangle(-640,0,16000,16000);
+		}
 		%displayGamma = $pref::Display::gammaValue;
 		
 		//glEnable( $GL_TEXTURE_2D );
@@ -192,7 +196,7 @@ function Nova::executeShellScriptGL()
 		
 		else if($currentGUI == SPmainGUI)
 		{
-			glDrawTexture( "sp_main.tga", $GLEX_SCALED, 0, 0, 1,1);
+			//glDrawTexture( "sp_main.tga", $GLEX_SCALED, 0, 0, 1,1); //Skip this incase the user has one of the translation mods loaded
 		}
 		
 		else if($currentGUI == omniWebGUI || $currentGUI == profileGUI || $currentGUI == saveLoadGUI || $currentGUI == recruitGUI)
@@ -293,7 +297,7 @@ function Nova::guiOpen(%gui)
     Nova::toggleRecordingFix();
     
     $CurrentGUI = %gui;
-    
+	
     //Mute unknown function calls
     %console::printLevel=$console::printLevel;
     $console::printLevel=0;
@@ -304,6 +308,14 @@ function Nova::guiOpen(%gui)
         eval( %gui @ "::onOpen::" @ %i @ "();");
         %i++;
     }
+			
+	while(strlen($modloader::mod[%ii++,fileName]))
+	{
+		String::Explode($modloader::mod[%ii,fileName], ".", fileName);
+		eval(%gui @ "::onOpen::" @ $fileName[0] @ "();");
+		eval(%gui @ "::onClose::" @ $fileName[0] @ "();");
+		deleteVariables("fileName*");
+	}
 	
 	//Execute our Nova scripts when the gui opens
     eval(%gui @ "::onOpen::modLoaderFunc();");
@@ -662,6 +674,10 @@ function Nova::reloadBaseClient()
 		console::mute(false);
 	}
 	
+	$basepath = ".;Scripts;mods;keymaps;faces;logos;movies;sounds;multiplayer;data\movies;data\sounds;terrain;skins;multiplayer;";
+	$consoleWorld::defaultSearchPath = $basepath;
+	appendSearchPath();
+	
 	if(isObject(ModloaderDatabase))
     {
 		deleteObject(ModloaderDatabase);
@@ -709,6 +725,20 @@ function Nova::reloadBaseClient()
 		}
         newObject( patchVol, SimVolume, "patch.vol" );
     }
+	
+	exec("esf.strings");
+	exec("sim.strings.cs");
+	exec("itag.strings.cs");
+	exec("action.strings.cs");
+	exec("gui.strings.cs");
+	exec("addendum.strings.cs");
+	exec("mission.strings.cs");
+	String::Explode($currentGUI,GUI,currentGUI);
+	guiload($currentGUI[0] @ ".gui");
+	schedule("modloadergui::onOpen();",0);
+	
+	purgeResources();
+	appendSearchPath();
 }
 
 function joinGUI::onOpen::NovaFunction()
@@ -1212,7 +1242,6 @@ function ProfileGUI::onSelectFace()
     {
 		if($pref::shellScriptGL && $OpenGL::Active)
 		{
-            // %offset = getNextObject("ProfileGUI\\ScriptGL",0);
             renameObject(getNextObject("ProfileGUI\\ScriptGL",0),"PrimaryButtons");
 		}
 		else
@@ -1230,7 +1259,9 @@ function ProfileGUI::onSelectFace()
     {
         control::setVisible(IDPPF_CTRL_BTN_FACE,0);
     }
-    
+	%faceButtonID = Nova::findGuiTagControl("ProfileGUI",IDPPF_CTRL_BTN_FACE);
+    String::Explode(Nova::getGuiObjectPosition(%faceButtonID),",",faceButtonPos);
+	
     //Does our face override box exist?
     if(isObject("NamedGuiSet\\CampaignFaceOverrideBox"))
     {
@@ -1244,33 +1275,28 @@ function ProfileGUI::onSelectFace()
     }
     else
     {
-        //Create our face override box and create the Simgui::GuiBitmapCtrl
-        //newObject(CampaignFaceOverrideBox, Simgui::TestButton, 55, 85, 102, 102, "", "Control::setVisible(144111,1);Control::setVisible(144112,0);");
-        newObject(CampaignFaceOverrideBox, Simgui::TestButton, 55, 85, 102, 102);
-        //if($pref::GWC::SIM_FS_MODE == "Upscaled" && !$zzPendingReload)
-        //{
+		if(!isObject(CampaignFaceOverrideBox))
+		{
+			newObject(CampaignFaceOverrideBox, Simgui::TestButton, $faceButtonPos[0], $faceButtonPos[1], 102, 102);
+		}
 		if($pref::shellScriptGL && $OpenGL::Active)
 		{
-            // %offset = getNextObject(ProfileGUI,0);
             addToSet(getNextObject("ProfileGUI\\ScriptGL",0),CampaignFaceOverrideBox);
 		}
 		else
 		{
             addToSet(getNextObject(ProfileGUI,0),CampaignFaceOverrideBox);
 		}
-        //}
-        //else
-        //{
-        //    addToSet(getNextObject(ProfileGUI,0),CampaignFaceOverrideBox);
-        //}
         newObject(CampaignFaceOverride, Simgui::GuiBitmapCtrl, 2, 1, 100, 100);
         addToSet("NamedGuiSet\\CampaignFaceOverrideBox", CampaignFaceOverride);
         if(!isObject("NamedGuiSet\\PrimaryButtons\\FaceSelectFrame"))
         {
             loadObject("FaceSelectFrame", "campaignFaceSelectFrame.object");
+			Nova::setGuiObjectPosition("FaceSelectFrame", $faceButtonPos[0], $faceButtonPos[1]);
             addToSet("NamedGuiSet\\PrimaryButtons", "FaceSelectFrame");
         }
     }
+	deleteVariables("faceButtonPos*");
 }
 
 //theTeamGUI modloader compat
@@ -1576,12 +1602,31 @@ function Nova::getVehicleMass(%id, %type)
 	return %return;
 }
 
+function getGuiObjectID(%id)
+{
+	if(!isNumeric(%id))
+	{
+		newObject(dummyGuiObject, Simgui::control, 0, 0, 0, 0);
+		addToSet(%id,dummyGuiObject);
+		%guiObjectID = getGroup(%id @ "\\dummyGuiObject");
+		deleteObject(%id @ "\\dummyGuiObject");
+		return %guiObjectID;
+	}
+	return %guiObject;
+}
+
 function Nova::getGuiObjectPosition(%id)
 {
 	if(!isObject(%id))
 	{
 		echo("Nova::getGuiObjectPosition: Object ", %id, " not found.");
 		return 0;
+	}
+
+	if(!isNumeric(%id))
+	{
+		%guiObject = getGuiObjectID(%id);
+		return getGuiObjectPosition(%guiObject);
 	}
 	//Nova::disableInspectWindow();
 	//inspectObject(%id);
@@ -1596,6 +1641,12 @@ function Nova::getGuiObjectExtent(%id)
 	{
 		echo("Nova::getGuiObjectPosition: Object ", %id, " not found.");
 		return 0;
+	}
+	
+	if(!isNumeric(%id))
+	{
+		%guiObject = getGuiObjectID(%id);
+		return getGuiObjectExtent(%guiObject);
 	}
 	//Nova::disableInspectWindow();
 	//inspectObject(%id);
@@ -1643,7 +1694,112 @@ function Nova::getGuiObjectControlID(%id)
 		echo("Nova::getGuiObjectControlID: Object ", %id, " not found.");
 		return 0;
 	}
+	if(!isNumeric(%id))
+	{
+		%guiObject = getGuiObjectID(%id);
+		return getGuiObjectControlID(%guiObject);
+	}
 	return getGuiObjectControlID(%id);
+}
+
+function Nova::setGuiObjectPosition(%id, %x, %y)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectPosition(%id, %x, %y);
+	}
+	return setGuiObjectPosition(%id, %x, %y);
+}
+
+function Nova::setGuiObjectExtent(%id, %x, %y)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectExtent(%id, %x, %y);
+	}
+	return setGuiObjectExtent(%id, %x, %y);
+}
+
+function Nova::setGuiObjectOpaque(%id, %bool)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectOpaque(%id, %bool);
+	}
+	return setGuiObjectOpaque(%id, %bool);
+}
+
+function Nova::setGuiObjectBorder(%id, %bool)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectBorder(%id, %bool);
+	}
+	return setGuiObjectBorder(%id, %bool);
+}
+
+function Nova::setGuiObjectFillColor(%id, %index)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectOpaque(%id, %index);
+	}
+	return setGuiObjectOpaque(%id, %index);
+}
+
+function Nova::setGuiObjectHighlightColor(%id, %index)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectHighlightColor(%id, %index);
+	}
+	return setGuiObjectHighlightColor(%id, %index);
+}
+
+function Nova::setGuiObjectDisableColor(%id, %index)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectDisableColor(%id, %index);
+	}
+	return setGuiObjectDisableColor(%id, %index);
+}
+
+function Nova::setGuiObjectBorderColor(%id, %index)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectBorderColor(%id, %index);
+	}
+	return setGuiObjectBorderColor(%id, %index);
+}
+
+function Nova::setGuiObjectBorderSelectColor(%id, %index)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectBorderSelectColor(%id, %index);
+	}
+	return setGuiObjectBorderSelectColor(%id, %index);
+}
+
+function Nova::setGuiObjectBorderDisableColor(%id, %index)
+{
+	if(!isNumeric(%id))
+	{
+		%id = getGuiObjectID(%id);
+		return setGuiObjectBorderDisableColor(%id, %index);
+	}
+	return setGuiObjectBorderDisableColor(%id, %index);
 }
 
 function Nova::getObjectRotation(%id, %axis)

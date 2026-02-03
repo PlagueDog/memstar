@@ -1041,7 +1041,7 @@ return(output);
 	//
 	BuiltInFunction("getGuiObject", _getguiobject)
 	{
-		if (argc != 1)
+		if (argc != 1 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id );", self);
 			return 0;
@@ -1057,7 +1057,7 @@ return(output);
 
 	BuiltInFunction("getGuiObjectPosition", getguiposition)
 	{
-		if (argc != 1)
+		if (argc != 1 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id );", self);
 			return 0;
@@ -1072,7 +1072,7 @@ return(output);
 
 	BuiltInFunction("getGuiObjectExtent", getguiextent)
 	{
-		if (argc != 1)
+		if (argc != 1 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id );", self);
 			return 0;
@@ -1087,7 +1087,7 @@ return(output);
 
 	BuiltInFunction("getGuiObjectText", getguitext)
 	{
-		if (argc != 1)
+		if (argc != 1 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id );", self);
 			return 0;
@@ -1099,7 +1099,7 @@ return(output);
 	}
 
 	BuiltInFunction("setGuiObjectPosition", simguisetposition) {
-		if (argc != 3)
+		if (argc != 3 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, x, y);", self);
 			return 0;
@@ -1126,7 +1126,7 @@ return(output);
 	//}
 
 	BuiltInFunction("setGuiObjectExtent", simguiextent) {
-		if (argc != 3)
+		if (argc != 3 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, width, height);", self);
 			return 0;
@@ -1140,7 +1140,7 @@ return(output);
 	}
 
 	BuiltInFunction("setGuiObjectHighlightFont", simguihlfont) {
-		if (argc != 2)
+		if (argc != 2 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, tag);", self);
 			return 0;
@@ -1165,7 +1165,7 @@ return(output);
 
 	BuiltInFunction("setGuiObjectFillColor", setguiobjectfillcolor)
 	{
-		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0)
+		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, [0-255]);", self);
 			return 0;
@@ -1181,7 +1181,7 @@ return(output);
 
 	BuiltInFunction("setGuiObjectHighlightColor", setguiobjecthighlightcolor)
 	{
-		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0)
+		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, [0-255]);", self);
 			return 0;
@@ -1197,7 +1197,7 @@ return(output);
 
 	BuiltInFunction("setGuiObjectDisableColor", setguiobjectdisablecolor)
 	{
-		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0)
+		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, [0-255] );", self);
 			return 0;
@@ -1214,7 +1214,7 @@ return(output);
 
 	BuiltInFunction("setGuiObjectOpaque", setguiobjectopaque)
 	{
-		if (argc != 2)
+		if (argc != 2 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, [true|false] );", self);
 			return 0;
@@ -1243,7 +1243,7 @@ return(output);
 
 	BuiltInFunction("setGuiObjectBorder", setguiobjectborder)
 	{
-		if (argc != 2)
+		if (argc != 2 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, [true|false] );", self);
 			return 0;
@@ -1272,7 +1272,7 @@ return(output);
 
 	BuiltInFunction("setGuiObjectBorderColor", setguiobjectbordercolor)
 	{
-		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0)
+		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, [0-255]);", self);
 			return 0;
@@ -1288,7 +1288,7 @@ return(output);
 
 	BuiltInFunction("setGuiObjectBorderSelectColor", setguiobjectborderselectcolor)
 	{
-		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0)
+		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, [0-255]);", self);
 			return 0;
@@ -1304,7 +1304,7 @@ return(output);
 
 	BuiltInFunction("setGuiObjectBorderDisableColor", setguiobjectborderdisablecolor)
 	{
-		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0)
+		if (argc != 2 || atoi(argv[1]) > 255 || atoi(argv[1]) < 0 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id, [0-255]);", self);
 			return 0;
@@ -1320,7 +1320,7 @@ return(output);
 
 	BuiltInFunction("getGuiObjectControlID", getguiobjectcontrolid)
 	{
-		if (argc != 1)
+		if (argc != 1 || !is_number(argv[0]))
 		{
 			Console::echo("%s( id );", self);
 			return 0;
@@ -1352,9 +1352,10 @@ return(output);
 
 	BuiltInFunction("client::getMemUsed", _clientgetmemused)
 	{
-		PROCESS_MEMORY_COUNTERS memCounter;
-		BOOL result = K32GetProcessMemoryInfo(GetCurrentProcess(), &memCounter, sizeof(memCounter));
-		return tostring(floor(memCounter.WorkingSetSize * 0.00000095367432));
+		PROCESS_MEMORY_COUNTERS_EX memCounter;
+		BOOL result = K32GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS*)&memCounter, sizeof(memCounter));
+		double privateBytesMB = memCounter.PrivateUsage / 1048576.0;
+		return tostring(floor(privateBytesMB));
 	}
 
 

@@ -9,16 +9,17 @@
 #include <sstream>
 #include <iostream>
 #include <fstream>
-#include <string>
-#include <vector>
-#include <iterator>
+//#include <string>
+//#include <vector>
+//#include <iterator>
 #include <filesystem>
 #include <dirent.h>
 #include "VersionSnoop.h"
-#include <bitset>
-#include <algorithm>
-#include <stdbool.h>
-#include <cctype>
+//#include <bitset>
+//#include <algorithm>
+//#include <stdbool.h>
+//#include <cctype>
+#include <regex>
 
 using namespace std;
 using namespace Fear;
@@ -2748,6 +2749,39 @@ namespace ModloaderMain {
 		return boolToString(searchFileNameInSimVolume(volumeName, fileName));
 	}
 
+	char* getModName(const std::string& filename) {
+		std::ifstream file(filename);
+		if (!file) return nullptr;
+		std::string line;
+		std::regex pattern(R"(\$mod::modName\s*=\s*["']([^"']*)["'])", std::regex_constants::icase);
+		while (std::getline(file, line)) {
+			std::smatch match;
+			if (std::regex_search(line, match, pattern)) {
+				if (match[1].str().empty()) return nullptr;
+				char* result = new char[match[1].length() + 1];
+				std::strcpy(result, match[1].str().c_str());
+				return result;
+			}
+		}
+		return nullptr;
+	}
+
+	BuiltInFunction("Nova::getModName", _novagetmodname)
+	{
+		std::string path = argv[0];
+		if (path.find(":") != -1 || path.find("..") != -1)
+		{
+			Console::echo("Cannot escape the Starsiege directory.");
+			return 0;
+		}
+		if (argc != 1)
+		{
+			Console::echo("%s( fileName );", self);
+			return 0;
+		}
+		return getModName(argv[0]);
+	}
+
 	struct Init {
 		Init() {
 			//Internal
@@ -2876,10 +2910,10 @@ namespace ModloaderMain {
 			datLoad_patch.Apply(true);
 
 			//In this case, if we are not using Nova.vol go ahead and patch out the datLoad.cs execution for the campaign
-			if (!std::filesystem::exists("Nova.vol"))
-			{
+			//if (!std::filesystem::exists("Nova.vol"))
+			//{
 				campaigndatload.DoctorRelative((u32)campaignDatLoad, 1).Apply(true);
-			}
+			//}
 
 			if (std::filesystem::exists("Nova.vol"))
 			{

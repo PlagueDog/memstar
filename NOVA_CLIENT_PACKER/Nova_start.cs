@@ -77,12 +77,12 @@ function __clientBegin()
             $pref::GWC::SIM_FS_HEIGHT = "480";
             $pref::GWC::SIM_FS_WIDTH = "640";
             $pref::GWC::SIM_IS_FULLSCREEN = "True";
-			if(isGfxDevice(simcanvas,OpenGL))
+			if(isGfxDriver(simcanvas,OpenGL))
 			{
                 $pref::GWC::SIM_FS_DEVICE = "OpenGL";
 				setFullscreenDevice( simCanvas, OpenGL );
 			}
-			else if(isGfxDevice(simcanvas,Glide))
+			else if(isGfxDriver(simcanvas,Glide))
 			{
                 $pref::GWC::SIM_FS_DEVICE = "Glide";
 				setFullscreenDevice( simCanvas, Glide );

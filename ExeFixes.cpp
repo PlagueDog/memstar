@@ -556,7 +556,6 @@ namespace ExeFixes {
 				cmp prefhiresShadows, 1
 				je __useHighRes
 				mov dword ptr[ecx + 20h], 0x40
-				mov dword ptr[ecx + 20h], 0x40
 				mov dword ptr[ecx + 1Ch], 0x17
 				jmp loc_68376D
 

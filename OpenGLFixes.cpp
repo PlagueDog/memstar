@@ -23,8 +23,8 @@ namespace OpenGLFixes
 {
 	u32 dummy, dummy2, dummy3, dummy4, dummy5;
 	CodePatch Surface_TextureCache_sm_cacheMagic = { 0x0072A5A4, "", "\x00\x00\x00\x01", 4, false };
-	const uint32_t TextureCache_csm_sizeIndices[10] = { 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096};
-	const uint32_t TextureCache_csm_cacheDSize[10] = { 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096};
+	const uint32_t TextureCache_csm_sizeIndices[6] = { 8, 16, 32, 64, 128, 256};
+	const uint32_t TextureCache_csm_cacheDSize[6] = { 256, 128, 64, 32, 16, 4};
 	int num_ofIndices = sizeof(TextureCache_csm_sizeIndices) / sizeof(TextureCache_csm_sizeIndices[0]);
 
 	MultiPointer(ptrSurfaceTextureCacheGetArena, 0, 0, 0, 0x0064CEF0);
@@ -507,9 +507,9 @@ namespace OpenGLFixes
 			//tempPatch.Apply(true);
 			//gdi_opengl.DoctorRelative((u32)GDI_OpenGL, 1).Apply(true);
 
-			//Expanded cache sizes and indices (CURRENTLY INCOMPATIBLE WITH AMD GPUS)
-			//surfacetexturecachegetarena.DoctorRelative((u32)SurfaceTextureCacheGetArena, 1).Apply(true);
-			//bitmapcaching.DoctorRelative((u32)BitmapCaching, 1).Apply(true);
+			//Optimized cache sizes and indices (Fixes terrain artifacts)
+			surfacetexturecachegetarena.DoctorRelative((u32)SurfaceTextureCacheGetArena, 1).Apply(true);
+			bitmapcaching.DoctorRelative((u32)BitmapCaching, 1).Apply(true);
 
 			//Surface_TextureCache_sm_cacheMagic.Apply(true);
 			//interiorsurfacerendering.Apply(true);

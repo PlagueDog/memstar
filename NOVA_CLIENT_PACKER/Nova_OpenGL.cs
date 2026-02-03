@@ -847,6 +847,13 @@ function SPmainGUI::onOpen::handleOpenGL()
         //guiSendtoBack(simcanvas);
 		//Nova::purgeEditControl();
 		ffEvent(0,0,0,0);
+		if($pref::shellScriptGL)
+		{
+			if(!isObject("NamedGuiSet\\ScriptGL"))
+			{
+				schedule("Nova::purgeControlAndAttach();",0.1);
+			}
+		}
     }
 }
 
@@ -1457,9 +1464,9 @@ function scriptGL::Nova::onPreDraw()
 	}
 }
 
-IDSTR_LWR_CYBRID                 = 00130885, "Cybrid ";
-IDSTR_LWR_HUMAN                  = 00130886, "Human ";
-IDSTR_LWR_COMMON                 = 00130887, "Common ";
-IDSTR_LWR_ALIEN                  = 00130888, "Alien ";
-IDSTR_LWR_YES                    = 00130889, "Yes";
-IDSTR_LWR_NO                     = 00130890, "No";
+//IDSTR_LWR_CYBRID                 = 00130885, "Cybrid ";
+//IDSTR_LWR_HUMAN                  = 00130886, "Human ";
+//IDSTR_LWR_COMMON                 = 00130887, "Common ";
+//IDSTR_LWR_ALIEN                  = 00130888, "Alien ";
+//IDSTR_LWR_YES                    = 00130889, "Yes";
+//IDSTR_LWR_NO                     = 00130890, "No";

@@ -1,5 +1,5 @@
-$Nova::memCommit = "Mem Commit: 790144fb";
-$Nova::Version = "Nova: Beta-v0.1";
+$Nova::memCommit = "Mem Commit: PENDING";
+$Nova::Version = "Nova: Beta-v0.3WIP";
 $Nversion = $version @ " " @ $Nova::Version @ " " @ $Nova::memCommit;
 
 $consoleworld::defaultsearchpath=$basepath;
@@ -550,7 +550,19 @@ function modloader::Filelist()
             //modloader::appendMod('" @ %fileName @ "');modloader::Filelist($currentGUI);
             if(String::findSubStr(%fileName, ".cs") > 0 || String::findSubStr(%fileName, ".vol") > 0 || String::findSubStr(%fileName, ".mlv") > 0 )
             {
-                textList::AddLine("FileList", %fileName);
+				if(String::findSubStr(%fileName, ".vol") <= 0 )
+				{
+					%modName = Nova::getModName("./mods/" @ %fileName);
+				}
+				
+				if(strlen(%modName))
+				{
+					textList::AddLine("FileList", %modName @ " (" @ %fileName @ ")");
+				}
+				else
+				{
+					textList::AddLine("FileList", %fileName);
+				}
             }
         }
         %dup = false;
@@ -629,11 +641,11 @@ String::Explode($client::fov,".",zzf);control::setText(SLIDER_cockpitFOV_text, *
 
 function optionsGUI::onOpen::modLoaderFunc()
 {
-    if($pref::GWC::SIM_FS_DEVICE == "OpenGL"){Control::SetText(IDSTR_FULLSCREEN_MODE, $Nova::OpenGLDevice);}
+    if($pref::GWC::SIM_FS_DEVICE == "OpenGL"){Control::SetText(IDSTR_FULLSCREEN_MODE, "OpenGL: " @ $Nova::OpenGLDevice);}
     if(isGfxDriver(simcanvas,Glide))
     {
-        if($pref::GWC::SIM_FS_DEVICE == "Glide"){Control::SetText(IDSTR_FULLSCREEN_MODE, $Nova::GlideDevice);}
-        if($pref::GWC::SIM_WINDOWED_DEVICE == "Glide"){Control::SetText(IDSTR_WINDOWED_MODE, $Nova::GlideDevice);}
+        if($pref::GWC::SIM_FS_DEVICE == "Glide"){Control::SetText(IDSTR_FULLSCREEN_MODE, "Glide: " @ $Nova::GlideDevice);}
+        if($pref::GWC::SIM_WINDOWED_DEVICE == "Glide"){Control::SetText(IDSTR_WINDOWED_MODE, "Glide: " @ $Nova::GlideDevice);}
     }
 }
 
@@ -680,7 +692,7 @@ function loadingGUI::onOpen::modLoaderFunc()
     HudManager::Multiplier("retical",   _($pref::hudScale::retical,1));
     HudManager::Multiplier("internals", _($pref::hudScale::internals,1));
     HudManager::Multiplier("timers",    _($pref::hudScale::timers,1));
-    HudManager::Multiplier("targetlos", _($pref::hudScale::targetlos,1));
+    HudManager::Multiplier("config", _($pref::hudScale::config,1));
     
     //Set rendering settings
     Nova::initFarWeather();
@@ -1221,7 +1233,7 @@ function modloadergui::onOpen()
     
         updateScrollList("modloaderUI\\mod_description_scroller\\mod_description_scroller_content");
         updateScrollList("modloaderUI\\modlistWindow\\modlist_scroller\\modlist_scroller_content");
-        if(isObject(37))
+        if(isObject(37) || isCampaign())
         {
             control::setActive(removemod_button,0);
             control::setVisible(removemod_button,0);
@@ -2112,7 +2124,17 @@ function FileList::onAction()
     if(!isObject(37))
     {
 		%file = Control::getValue("FileList");
-		modloader::appendMod(%file);modloader::Filelist();
+		String::Explode(%file, "(", fileStripped);
+		
+		if(strlen($fileStripped[1]))
+		{
+			modloader::appendMod(String::Replace($fileStripped[1],")",""));modloader::Filelist();
+		}
+		else
+		{
+			modloader::appendMod(%file);modloader::Filelist();
+		}
+		deleteVariables("fileStripped*");
 	}
    //control::setVisible(FileList_scroller,0);
    //control::setVisible(modlist_scroller,1);
