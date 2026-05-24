@@ -1,4 +1,4 @@
-$Nova::memCommit = "Mem Commit: c08218ab";
+$Nova::memCommit = "Mem Commit: 0582ff64";
 $Nova::Version = "Nova: Beta-v0.3";
 $Nversion = $version @ " " @ $Nova::Version @ " " @ $Nova::memCommit;
 

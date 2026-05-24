@@ -905,9 +905,9 @@ function waitroomGUI::onOpen::handleOpenGL()
 {
 	if($pref::shellScriptGL)
 	{
+		renameObject(Nova::findGuiTagControl(waitroomgui, IDSTR_READY), WaitroomReadyButton);
 		Nova::disableFadeEvents();
 	}
-	renameObject(Nova::findGuiTagControl(waitroomgui, IDSTR_READY), WaitroomReadyButton);
    // if($OpenGL::Active)
    // {
        // schedule("if(isObject('NamedGuiSet\\ScriptGL')){deleteObject('NamedGuiSet\\ScriptGL');}",0.5);
