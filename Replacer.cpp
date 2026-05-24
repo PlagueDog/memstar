@@ -137,6 +137,12 @@ namespace Replacer {
 	}
 
 	void Scan(Fear::GFXBitmap* bmp) {
+
+		if (!bmp)
+		{
+			return;
+		}
+
 		if (Terrain::TexImageCheck(bmp->bitmapData))
 			return;
 

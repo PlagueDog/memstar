@@ -476,12 +476,32 @@ namespace ModloaderMain {
 	}
 
 	BuiltInFunction("setWindowPos", _swp) {
-		if (argc != 4)
+		if (argc < 4)
 		{
-			Console::echo("%s( int_xPosition, int_yPosition, int_windowWidth, int_windowHeight );", self);
+			Console::echo("%s( int_xPosition, int_yPosition, int_windowWidth, int_windowHeight, [noMove], [noSize] );", self);
 			return 0;
 		}
-		SetWindowPos(getGameHWND(), HWND_NOTOPMOST, atoi(argv[0]), atoi(argv[1]), atoi(argv[2]), atoi(argv[3]), NULL);
+
+		int noMove = 0;
+		if (argc == 5)
+		{
+			std::string arg1 = argv[4];
+			if (arg1.compare("noMove") == 0 || arg1.compare("nomove") == 0 || atoi(argv[0]) == 1)
+			{
+				noMove = 1;
+			}
+		}
+
+		int noSize = 0;
+		if (argc == 6)
+		{
+			std::string arg2 = argv[5];
+			if (arg2.compare("noSize") == 0 || arg2.compare("nosize") == 0 || atoi(argv[0]) == 1)
+			{
+				noSize = 2;
+			}
+		}
+		SetWindowPos(getGameHWND(), HWND_NOTOPMOST, atoi(argv[0]), atoi(argv[1]), atoi(argv[2]), atoi(argv[3]), noMove | noSize);
 		return "True";
 	}
 
@@ -1497,6 +1517,43 @@ namespace ModloaderMain {
 		 false
 	};
 
+	void setPacketRate()
+	{
+		Console::eval("$pref::packetRate=2000;");
+	}
+
+	void setPacketSize()
+	{
+		Console::eval("$pref::packetSize=1000;");
+	}
+
+	BuiltInVariable("pref::packetRate", int, prefpacketrate, 4096);
+	BuiltInVariable("pref::packetSize", int, prefpacketsize, 1000);
+	MultiPointer(ptrReadyButtonLoop, 0, 0, 0, 0x00540E44);
+	MultiPointer(ptrReadyButtonLoopCont, 0, 0, 0, 0x00540E49);
+	CodePatch checkpacketlimits = { ptrReadyButtonLoop, "", "\xE9RBLP", 5, false };
+	NAKED void checkPacketLimits() {
+		__asm {
+			push    ebx
+			push    esi
+			mov     esi, eax
+			push    edi
+			cmp prefpacketrate, 4096
+			jg __rateOverflow
+			cmp prefpacketsize, 1000
+			jg __sizeOverflow
+			jmp ptrReadyButtonLoopCont
+
+			__rateOverflow:
+			mov prefpacketrate, 4096
+			jmp ptrReadyButtonLoopCont
+
+			__sizeOverflow :
+			mov prefpacketsize, 1000
+			jmp ptrReadyButtonLoopCont
+		}
+	}
+
 	MultiPointer(ptrPacketRateDefault, 0, 0, 0, 0x0069094E);
 	CodePatch PacketRateDefault = { ptrPacketRateDefault,"","\x00\x10",2,false };
 	MultiPointer(ptrPacketRateMax, 0, 0, 0, 0x00690974);
@@ -2373,7 +2430,7 @@ namespace ModloaderMain {
 	MultiPointer(ptrVarRefBefAssign, 0, 0, 0x005E4DCD, 0x005E8671);
 	CodePatch VarRefBefAssign_patch = { ptrVarRefBefAssign, "", "\x03", 1, false };
 	MultiPointer(ptrVarRefBefAssignVerb, 0, 0, 0x00712ECB, 0x0072333B);
-	CodePatch VarRefBefAssignVerb_patch = { ptrVarRefBefAssignVerb, "", "%s referenced before it has been assigned", 41, false };
+	CodePatch VarRefBefAssignVerb_patch = { ptrVarRefBefAssignVerb, "", "%s referenced before assignment\x00", 41, false };
 
 	//Maximum number of function args
 	MultiPointer(ptrConsoleArgCap, 0, 0, 0, 0x005A38E7);
@@ -2785,6 +2842,8 @@ namespace ModloaderMain {
 	struct Init {
 		Init() {
 			//Internal
+			checkpacketlimits.DoctorRelative((u32)checkPacketLimits, 1).Apply(true);
+
 			if (std::filesystem::exists("Nova.vol"))
 			{
 				gameendframepatch.DoctorRelative((u32)GameEndFramePatch, 1).Apply(true);

@@ -34,14 +34,15 @@ vt Nova.vol NovaUI.dlg
 vt Nova.vol dataProgressBar.object
 vt Nova.vol modloader_OI.object
 ::vt Nova.vol VehlabGUI_ComponentInfo_Clipping_Fix.object
-vt Nova.vol ml_bmp_selected.object
-vt Nova.vol ml_bmp_unselected.object
-vt Nova.vol ml_bmp_selected_SIM.object
-vt Nova.vol ml_bmp_unselected_SIM.object
+::vt Nova.vol ml_bmp_selected.object
+::vt Nova.vol ml_bmp_unselected.object
+::vt Nova.vol ml_bmp_selected_SIM.object
+::vt Nova.vol ml_bmp_unselected_SIM.object
 
 vt Nova.vol versionText.object
 vt Nova.vol NovaUI_Notify_Text.object
 vt Nova.vol campaignFaceSelectFrame.object
+vt Nova.vol label_footer.object
 
 vt Nova.vol Nova_Strings.cs
 vt Nova.vol Nova_Lib.cs
@@ -146,4 +147,4 @@ vt NovaUI_smallText.object
 vt Nova.vol mainmenu.gui
 
 vt Nova.vol reset_server_cache.object
-vt Nova.vol label_footer.object
+vt Nova.vol

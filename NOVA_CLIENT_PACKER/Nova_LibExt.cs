@@ -62,7 +62,7 @@ function UPCTicker()
     
     if($zzInUpscaleConfig)
     {
-        schedule("UPCTicker();", 0.025);
+        schedule("UPCTicker();", 0.25);
     }
 }
 
@@ -491,6 +491,10 @@ function Nova::guiOpen(%gui)
 
 function Nova::purgeControlAndAttach()
 {
+	if($pref::GWC::SIM_FS_MODE != "Upscaled")
+	{
+		return;
+	}
 	if(!strLen($currentGUI))
 	{
 		return;
@@ -1240,9 +1244,12 @@ function ProfileGUI::onSelectFace()
 {
     if(!isObject("ProfileGUI\\PrimaryButtons"))
     {
-		if($pref::shellScriptGL && $OpenGL::Active)
+		if($pref::GWC::SIM_FS_MODE == "Upscaled")
 		{
-            renameObject(getNextObject("ProfileGUI\\ScriptGL",0),"PrimaryButtons");
+			if($pref::shellScriptGL && $OpenGL::Active)
+			{
+				renameObject(getNextObject("ProfileGUI\\ScriptGL",0),"PrimaryButtons");
+			}
 		}
 		else
 		{
@@ -1279,9 +1286,12 @@ function ProfileGUI::onSelectFace()
 		{
 			newObject(CampaignFaceOverrideBox, Simgui::TestButton, $faceButtonPos[0], $faceButtonPos[1], 102, 102);
 		}
-		if($pref::shellScriptGL && $OpenGL::Active)
+		if($pref::GWC::SIM_FS_MODE == "Upscaled")
 		{
-            addToSet(getNextObject("ProfileGUI\\ScriptGL",0),CampaignFaceOverrideBox);
+			if($pref::shellScriptGL && $OpenGL::Active)
+			{
+				addToSet(getNextObject("ProfileGUI\\ScriptGL",0),CampaignFaceOverrideBox);
+			}
 		}
 		else
 		{
@@ -1747,9 +1757,9 @@ function Nova::setGuiObjectFillColor(%id, %index)
 	if(!isNumeric(%id))
 	{
 		%id = getGuiObjectID(%id);
-		return setGuiObjectOpaque(%id, %index);
+		return setGuiObjectFillColor(%id, %index);
 	}
-	return setGuiObjectOpaque(%id, %index);
+	return setGuiObjectFillColor(%id, %index);
 }
 
 function Nova::setGuiObjectHighlightColor(%id, %index)
@@ -1859,8 +1869,8 @@ function Nova::determineVehicleDirectory()
 	setVehicleDir($modloader::vehicleDirectory);
 }
 
-//Override the games native getTeam; function with our own which actually works on the client side
-function getTeam(%id)
+//Alternative getTeam function which actually returns correct team colors client-side
+function clientGetTeam(%id)
 {
 	Nova::disableInspectWindow();
 	inspectObject(%id);

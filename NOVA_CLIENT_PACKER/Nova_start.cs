@@ -70,6 +70,10 @@ function __clientBegin()
                 setSplash640x480(width,$pref::GWC::SIM_FS_WIDTH);
                 setSplash640x480(height,$pref::GWC::SIM_FS_HEIGHT);
             }
+			else
+			{
+				//OpenGL::windowedFullscreen(false);
+			}
         }
         else
         {
@@ -540,6 +544,7 @@ function __resumeClientInit()
         }
         else
         {
+			//OpenGL::windowedFullscreen(false);
             GuiLoadContentCtrl( simCanvas, "splash.gui" );  
         }
     }

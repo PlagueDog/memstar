@@ -17,6 +17,8 @@ namespace Replacer {
 	extern bool prefShowMatchedTextures;
 }
 
+using namespace Fear;
+u32 dummy, dummy2, dummy3, dummy4, dummy5;
 //using namespace conversionFunctions;
 namespace Terrain {
 #define GridBlock_Material_Plain  ( 0 )
@@ -794,6 +796,82 @@ namespace Terrain {
 		return "true";
 	}
 
+
+	MultiPointer(ptrTerrainRotationPropertyRead, 0, 0, 0, 0x0057F7CA);
+	MultiPointer(ptrTerrainRotationPropertyReadCont, 0, 0, 0, 0x0057F7E2);
+	MultiPointer(sub_5A3FE8, 0, 0, 0, 0x005A3FE8);
+	CodePatch terrainpropertyrotationread = { ptrTerrainRotationPropertyRead, "", "\xE9TPRR", 5, false };
+	bool contextBool;
+	NAKED void terrainPropertyRotationRead() {
+		__asm {
+			cmp contextBool, 0
+			je __false
+			cmp contextBool, 1
+			je __true
+
+			__false:
+			lea     eax, [ebx + 0x640]
+			mov     edx, [eax]
+			mov[esp + 0xFC - 0xCC], edx
+			mov     ecx, [eax + 4]
+			mov[esp + 0xFC - 0xC8], ecx
+			mov     ecx, 0x10C905
+			jmp ptrTerrainRotationPropertyReadCont
+
+			__true:
+			lea     eax, [ebx + 0x64C]
+			mov     edx, [eax]
+			mov[esp + 0xFC - 0xCC], edx
+			mov     ecx, [eax + 4]
+			mov[esp + 0xFC - 0xC8], ecx
+			mov     ecx, 0x10C906
+			jmp ptrTerrainRotationPropertyReadCont
+		}
+	}
+
+	MultiPointer(ptrTerrainRotationPropertyWrite, 0, 0, 0, 0x0057F56A);
+	MultiPointer(ptrTerrainRotationPropertyWriteCont, 0, 0, 0, 0x0057F575);
+	MultiPointer(sub_5A41E0, 0, 0, 0, 0x005A41E0);
+	CodePatch terrainpropertyrotationwrite = { ptrTerrainRotationPropertyWrite, "", "\xE9TPRW", 5, false };
+	NAKED void terrainPropertyRotationWrite() {
+		__asm {
+			cmp contextBool, 0
+			je __false
+			cmp contextBool, 1
+			je __true
+
+			__false:
+			mov contextBool, 1
+			lea     edi, [esi + 0x640]
+			mov     ecx, 0x10C905
+			jmp ptrTerrainRotationPropertyWriteCont
+
+			__true :
+			mov contextBool, 0
+			lea     edi, [esi + 0x64C]
+			mov     ecx, 0x10C906
+			jmp ptrTerrainRotationPropertyWriteCont
+		}
+	}
+
+	MultiPointer(ptrTerrainHazeAltsRead, 0, 0, 0, 0x0057F83F);
+	MultiPointer(ptrTerrainHazeAltsReadCont, 0, 0, 0, 0x0057F8A5);
+	CodePatch terrainremovehazealtsread = { ptrTerrainHazeAltsRead, "", "\xE9TRHR", 5, false };
+	NAKED void terrainRemoveHazeAltsRead() {
+		__asm {
+			jmp ptrTerrainHazeAltsReadCont
+		}
+	}
+
+	MultiPointer(ptrTerrainHazeAltsWrite, 0, 0, 0, 0x0057F5CC);
+	MultiPointer(ptrTerrainHazeAltsWriteCont, 0, 0, 0, 0x0057F614);
+	CodePatch terrainremovehazealtswrite = { ptrTerrainHazeAltsWrite, "", "\xE9TRHW", 5, false };
+	NAKED void terrainRemoveHazeAltsWrite() {
+		__asm {
+			jmp ptrTerrainHazeAltsWriteCont
+		}
+	}
+
 	MultiPointer(ptrGridRender_drawSqare_mipLevel, 0, 0, 0, 0x005FAFC4);
 	CodePatch gridRenderDrawSqareMipLevelTweak = { ptrGridRender_drawSqare_mipLevel,"\x00\x00\x80\x3F","\x00\x00\x40\x3F",5,false };
 
@@ -808,6 +886,10 @@ namespace Terrain {
 		terraindetail.DoctorRelative((u32)terrainDetail, 1).Apply(true);//Actual fix
 		terrainBlendFixReroute.DoctorRelative((u32)TerrainBlendFixReroute, 1).Apply(true);//OGL Blend reroute
 		terrainOGL_Blend.DoctorRelative((u32)TerrainOGL_Blend, 1).Apply(true);//OGL Blend call
+		terrainpropertyrotationread.DoctorRelative((u32)terrainPropertyRotationRead, 1).Apply(true);//Add terrain context rotation to read properties
+		terrainpropertyrotationwrite.DoctorRelative((u32)terrainPropertyRotationWrite, 1).Apply(true);//Add terrain context rotation to write properties
+		terrainremovehazealtsread.DoctorRelative((u32)terrainRemoveHazeAltsRead, 1).Apply(true);//Remove the unused haze alts and perspective dist properties
+		terrainremovehazealtswrite.DoctorRelative((u32)terrainRemoveHazeAltsWrite, 1).Apply(true);//Remove the unused haze alts and perspective dist properties
 		//gridRenderDrawSqareMipLevelTweak.Apply(true); //Bump up the mip level detail to reduce mip artifacts
 		//
 		//badterrainmipshackfix.DoctorRelative((u32)BadTerrainMipsHackFix, 1).Apply(true);

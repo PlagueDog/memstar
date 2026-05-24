@@ -233,3 +233,5 @@ IDSTR_NOVA_HELP_RELATIVE = 135205, "Attaches the damage displays to the reticle 
 IDSTR_NOVA_UI_RELATIVE_OFFSET = 135206, "Relative Hud Element Display Offset";
 IDSTR_NOVA_HELP_RELATIVE_SHIELD_RADAR = 135207, "Attaches the shield & radar displays to the reticle making them move with it.";
 IDSTR_NOVA_UI_RELATIVE_SHIELD_RADAR = 135208, "Relative Sheld & Radar Displays";
+
+IDSTR_NOVA_SMACKER_VOLUME = 135209, "Smacker Video Volume";

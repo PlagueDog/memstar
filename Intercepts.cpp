@@ -937,6 +937,9 @@ BuiltInFunction("player::onMessage", _playeronmessage) { return 0; }
 		}
 	}
 
+	MultiPointer(ptrJoinMapDisableButtons, 0, 0, 0, 0x00542AC4);
+	CodePatch disableTabDisable = { ptrJoinMapDisableButtons, "", "\xC3", 1, false };
+
 	struct Init 
 	{
 		Init() 
@@ -945,6 +948,10 @@ BuiltInFunction("player::onMessage", _playeronmessage) { return 0; }
 				// Gui onOpen & onClose patches
 				/////////////////////////////////////////////////
 					//Nova::getGui();
+
+			//Disable the waitroom button disabler
+			disableTabDisable.Apply(true);
+
 			if (std::filesystem::exists("Nova.vol"))
 			{
 				guiopened.DoctorRelative((u32)guiOpened, 1).Apply(true);

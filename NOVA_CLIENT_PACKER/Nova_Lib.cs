@@ -1,5 +1,5 @@
-$Nova::memCommit = "Mem Commit: PENDING";
-$Nova::Version = "Nova: Beta-v0.3WIP";
+$Nova::memCommit = "Mem Commit: c08218ab";
+$Nova::Version = "Nova: Beta-v0.3";
 $Nversion = $version @ " " @ $Nova::Version @ " " @ $Nova::memCommit;
 
 $consoleworld::defaultsearchpath=$basepath;
@@ -22,6 +22,9 @@ function Engine::EndFrame()
 
 //Override the quit function with our own (To properly save config files and crash recovery)
 bind(keyboard, make, alt, "F4", TO, "quit();");//Bind Alt F4 to call the quit function
+
+bind(keyboard, make, win, TO, "Nova::sendWindowToBack();");
+
 function quit()
 {
     //If we are not in the waitroom GUI when exiting the game then reset the server data directory
@@ -548,14 +551,14 @@ function modloader::Filelist()
         if(!%dup)
         {
             //modloader::appendMod('" @ %fileName @ "');modloader::Filelist($currentGUI);
-            if(String::findSubStr(%fileName, ".cs") > 0 || String::findSubStr(%fileName, ".vol") > 0 || String::findSubStr(%fileName, ".mlv") > 0 )
+            if(String::findSubStr(%fileName, ".cs") > 0 || String::findSubStr(%fileName, ".mlv") > 0 )
             {
 				if(String::findSubStr(%fileName, ".vol") <= 0 )
 				{
 					%modName = Nova::getModName("./mods/" @ %fileName);
 				}
 				
-				if(strlen(%modName))
+				if(strlen(%modName) && %modName != false)
 				{
 					textList::AddLine("FileList", %modName @ " (" @ %fileName @ ")");
 				}
@@ -563,6 +566,10 @@ function modloader::Filelist()
 				{
 					textList::AddLine("FileList", %fileName);
 				}
+            }
+            if(String::findSubStr(%fileName, ".vol") > 0)
+            {
+				textList::AddLine("FileList", %fileName);
             }
         }
         %dup = false;
@@ -1348,13 +1355,29 @@ function modloadergui::updateGui()
         }
         if($ml::m == %m)
         {
-            control::setVisible("mod" @ %m @ "_selected", 1);
-            control::setVisible("mod" @ %m @ "_unselected", 0);
+			if(isObject(playGUI))
+			{
+				Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 245);
+			}
+			else
+			{
+				Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 248);
+			}
+            //control::setVisible("mod" @ %m @ "_selected", 1);
+            //control::setVisible("mod" @ %m @ "_unselected", 0);
         }
         else
         {
-            control::setVisible("mod" @ %m @ "_selected", 0);
-            control::setVisible("mod" @ %m @ "_unselected", 1);
+			if(isObject(playGUI))
+			{
+				Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 244);
+			}
+			else
+			{
+				Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 249);
+			}
+            //control::setVisible("mod" @ %m @ "_selected", 0);
+            //control::setVisible("mod" @ %m @ "_unselected", 1);
         }
     }
     if(strlen($modloader::mod[$ml::m,description]) != 0)
@@ -1387,7 +1410,7 @@ function modloadergui::refreshFilelist()
         deletefunctions("mod" @ %m @ "_altbutton::onAction");
         
         
-        newobject("mod" @ %m @ "_button_container", simgui::control, 0, %v, 245, 47);
+        newobject("mod" @ %m @ "_button_container", simgui::control, 0, %v, 246, 47);
         
         //newobject("mod" @ %m @ "_buttonBackground", simgui::guilistlabel, 0, 0, 198,32);
         //loadobject("mod" @ %m @ "_selected", "ml_mod_selected.object");
@@ -1426,18 +1449,24 @@ function modloadergui::refreshFilelist()
         
         if(!isObject(playGUI))
         {
-            loadobject("mod" @ %m @ "_selected", "ml_bmp_selected.object");
-            loadobject("mod" @ %m @ "_unselected", "ml_bmp_unselected.object");
+			newObject("mod" @ %m @ "_selected", simGui::control, 0, 0, 250, 47);
+			Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 245);
+			Nova::setGuiObjectOpaque("NamedGuiSet\\mod" @ %m @ "_selected", true);
+            //loadobject("mod" @ %m @ "_selected", "ml_bmp_selected.object");
+            //loadobject("mod" @ %m @ "_unselected", "ml_bmp_unselected.object");
         }
         else
         {
-            loadobject("mod" @ %m @ "_selected", "ml_bmp_selected_SIM.object");
-            loadobject("mod" @ %m @ "_unselected", "ml_bmp_unselected_SIM.object");
+			newObject("mod" @ %m @ "_selected", simGui::control, 0, 0, 250, 47);
+			Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 249);
+			Nova::setGuiObjectOpaque("NamedGuiSet\\mod" @ %m @ "_selected", true);
+            //loadobject("mod" @ %m @ "_selected", "ml_bmp_selected_SIM.object");
+            //loadobject("mod" @ %m @ "_unselected", "ml_bmp_unselected_SIM.object");
         }
-        control::setVisible("mod" @ %m @ "_selected",0);
-        control::setVisible("mod" @ %m @ "_unselected",1);
+        //control::setVisible("mod" @ %m @ "_selected",0);
+        //control::setVisible("mod" @ %m @ "_unselected",1);
         //newobject("mod" @ %m @ "_button", simgui::hudbutton, -1, 0, 200, 47, "", "$ml::m=" @ %m @ ";modloadergui::updateGui();Nova::ButtonClicked();");
-        newobject("mod" @ %m @ "_button", simgui::testbutton, 0, 0, 245, 47, "", "$ml::m=" @ %m @ ";modloadergui::updateGui();Nova::ButtonClicked();");
+        newobject("mod" @ %m @ "_button", simgui::testbutton, 0, 0, 246, 47, "", "$ml::m=" @ %m @ ";modloadergui::updateGui();Nova::ButtonClicked();");
         control::setText("mod" @ %m @ "_button", "");
 		
 		if(!isObject(37))
@@ -1454,7 +1483,7 @@ function modloadergui::refreshFilelist()
         //addtoset("mod" @ %m @ "_button_container","mod" @ %m @ "_buttonBackground");
         //addtoset("mod" @ %m @ "_button_container","mod" @ %m @ "_selected");
         addtoset("mod" @ %m @ "_button_container","mod" @ %m @ "_selected");
-        addtoset("mod" @ %m @ "_button_container","mod" @ %m @ "_unselected");
+        //addtoset("mod" @ %m @ "_button_container","mod" @ %m @ "_unselected");
         addtoset("mod" @ %m @ "_button_container","mod" @ %m @ "_txt_author");
         addtoset("mod" @ %m @ "_button_container","mod" @ %m @ "_txt_version");
         addtoset("mod" @ %m @ "_button_container","mod" @ %m @ "_txt_fileName");
@@ -1475,13 +1504,29 @@ function modloadergui::refreshFilelist()
         control::setValue("mod" @ %m @ "_checkbutton", $modloader::mod[%m,enabled]);
         if($ml::m == %m)
         {
-            control::setVisible("mod" @ %m @ "_selected", 1);
-            control::setVisible("mod" @ %m @ "_unselected", 0);
+			if(isObject(playGUI))
+			{
+				Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 245);
+			}
+			else
+			{
+				Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 248);
+			}
+            //control::setVisible("mod" @ %m @ "_selected", 1);
+            //control::setVisible("mod" @ %m @ "_unselected", 0);
         }
         else
         {
-            control::setVisible("mod" @ %m @ "_selected", 0);
-            control::setVisible("mod" @ %m @ "_unselected", 1);
+			if(isObject(playGUI))
+			{
+				Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 244);
+			}
+			else
+			{
+				Nova::setGuiObjectFillColor("NamedGuiSet\\mod" @ %m @ "_selected", 249);
+			}
+            //control::setVisible("mod" @ %m @ "_selected", 0);
+            //control::setVisible("mod" @ %m @ "_unselected", 1);
         }
         // if(strlen($modloader::mod[%m,buttonFunction]) != 0)
         // {
@@ -2078,7 +2123,8 @@ function NovaUI::initSettingsButtons()
 		NovaUI::addSetting(LABEL_MISCELLANEOUS, *IDSTR_NOVA_UI_LABEL_MISC, IDFNT_EDITOR_ALT, label);
 		
         $_zzNovaUIsettingVertOffset-=8;
-		
+
+        NovaUI::addSliderSetting(SLIDER_smackerVolume, *IDSTR_NOVA_SMACKER_VOLUME, IDFNT_LUCIDA_7_3, 0, 1, _($pref::smackerVolume,1), '$pref::smackerVolume');
         NovaUI::addSliderSetting(SLIDER_cursorSensitivity, *IDSTR_NOVA_UI_CURSOR_SENSITIVITY, IDFNT_LUCIDA_7_3, 1, 4, _($pref::cursorSensitivity,1),'$pref::cursorSensitivity', "Nova::setCursorSensitivity($pref::cursorSensitivity);");
         $_zzNovaUIsettingVertOffset+=10;
 		NovaUI::addSetting(CHECK_IntroSmackers,          *IDSTR_NOVA_UI_INTRO_SMACKERS ,IDFNT_LUCIDA_7_3, check, '$pref::playGameLaunchSmackers', 		%prependFunc @ 'schedule("Nova::determineGameLaunchSmackers();",0.1);');

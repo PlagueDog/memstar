@@ -245,6 +245,24 @@ namespace ExeFixes {
 	MultiPointer(ptrPlayerVehicleCheck, 0, 0, 0x0046F0EB, 0x00470CAF);
 	CodePatch PlayerVehiclePropertyCheckPatch = { ptrPlayerVehicleCheck,	"","\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90",	12,false };
 
+	//Since we are using the AI properties subroutine to correctly read and apply changes to a
+	//player vehicle we need to make sure we exclude the AI pilot field as it does nothing on a player vehicle
+	MultiPointer(ptrVehiclePropertyPlayerCheck, 0, 0, 0, 0x00470D41);
+	MultiPointer(ptrVehiclePropertyPlayerCheckCont, 0, 0, 0, 0x00470D47);
+	MultiPointer(ptrVehiclePropertyPlayerCheckJZ, 0, 0, 0, 0x00470DB6);
+	CodePatch aipilotfieldexclude = { ptrVehiclePropertyPlayerCheck, "", "\xE9PPAI", 5, false };
+	NAKED void AIPilotFieldExclude() {
+		__asm {
+			mov eax, [esi + 0x9BC]
+			mov edx, [esi + 0x314]
+			cmp edx, 0x800
+			jnz __jnz
+			jmp ptrVehiclePropertyPlayerCheckCont
+			__jnz:
+			jmp ptrVehiclePropertyPlayerCheckJZ
+		}
+	}
+
 	MultiPointer(ptrDoSFix, 0, 0, 0x0067c7e6, 0x0068C6B2);
 	//                                                 |.  8DBD 38FFFFFF     LEA EDI,DWORD PTR SS:[EBP-C8]
 	CodePatch dosfix = {
@@ -894,6 +912,11 @@ namespace ExeFixes {
 
 	void* inputPtr = 0x0;
 	int isBadPtr = 0;
+
+	////////////////////////////////////////////////////////////
+	////////////////////////////////////////////////////////////
+	//THIS CODE WILL CRASH THE PROCESS IF ATTACHED TO A DEBUGGER
+	////////////////////////////////////////////////////////////
 	void CheckForBadReadPtr()
 	{
 		__try {
@@ -1116,12 +1139,12 @@ namespace ExeFixes {
 	CodePatch interiorcrashpatch02 = { ptrInteriorRender02, "", "\xE9ICF2", 5, false };
 	NAKED void InteriorCrashPatch02() {
 		__asm {
-			test edx, edx //Test for 0x00000000
-			jz __jz
+			cmp edx, 0xF
+			jle __jle
 			mov edx, [edx + 0xC]
 			mov edx, [edx + eax * 0x4]
 			jmp[ptrInteriorRender02Resume] //Jump back into the native function
-			__jz:
+			__jle:
 			jmp[ptrInteriorRender02Resume]
 		}
 	}
@@ -1132,12 +1155,12 @@ namespace ExeFixes {
 	CodePatch interiorcrashpatch03 = { ptrInteriorRender03, "", "\xE9ICF3", 5, false };
 	NAKED void InteriorCrashPatch03() {
 		__asm {
-			test edx, edx //Test for 0x00000000
-			jz __jz
+			cmp edx, 0xF
+			jle __jle
 			mov ecx, [edx + 0xC]
 			mov edx, [ecx + eax * 0x4]
 			jmp[ptrInteriorRender03Resume] //Jump back into the native function
-			__jz:
+			__jle:
 			jmp[ptrInteriorRender03Resume]
 		}
 	}
@@ -1598,12 +1621,206 @@ namespace ExeFixes {
 		}
 	}
 
+	MultiPointer(ptrTexCacheGetName, 0, 0, 0, 0x0064CF0C);
+	MultiPointer(ptrTexCacheGetNameCont, 0, 0, 0, 0x0064CF13);
+	CodePatch texcachehandlemissingtex = { ptrTexCacheGetName, "", "\xE9TCMT", 5, false };
+	u32 prevTex1;
+	NAKED void texCacheHandleMissingTex() {
+		__asm {
+			push ebx
+			push esi
+			test edx, edx //Test for 0x00000000 (We are missing a texture!)
+			jz __usePrevTex
+			mov prevTex1, edx
+			mov ecx, [edx]
+			and ecx, 0xFFFFFFF0
+			jmp __continue
+
+			__usePrevTex:
+			mov edx, prevTex1
+			mov ecx, [edx]
+			and ecx, 0xFFFFFFF0
+			jmp __continue
+
+			__continue:
+			jmp[ptrTexCacheGetNameCont]
+		}
+	}
+
+	MultiPointer(ptrTexCacheIsFromCurrentRound, 0, 0, 0, 0x0064CFAC);
+	MultiPointer(ptrTexCacheIsFromCurrentRoundCont, 0, 0, 0, 0x0064CFB4);
+	MultiPointer(fnTexCacheIsCurrentDynamic, 0, 0, 0, 0x0064CFC3);
+	CodePatch texcachehandlecurrentround = { ptrTexCacheIsFromCurrentRound, "", "\xE9TCCR", 5, false };
+	u32 prevTex2;
+	NAKED void texCacheHandleCurrentRound() {
+		__asm {
+			test edx, edx
+			jz __usePrevTex
+			mov prevTex2, edx
+			cmp     dword ptr[edx], 0xFFFFFFFF
+			jz      __isCurrentDynamic
+			mov     eax, [edx + 4]
+			jmp ptrTexCacheIsFromCurrentRoundCont
+
+			__usePrevTex:
+			mov edx, prevTex2
+			cmp     dword ptr[edx], 0xFFFFFFFF
+			jz      __isCurrentDynamic
+			mov     eax, [edx + 4]
+			jmp ptrTexCacheIsFromCurrentRoundCont
+
+			__isCurrentDynamic:
+			jmp fnTexCacheIsCurrentDynamic
+		}
+	}
+
+	MultiPointer(ptrTexCacheTouchEntry, 0, 0, 0, 0x0064D780);
+	MultiPointer(ptrTexCacheTouchEntryCont, 0, 0, 0, 0x0064D787);
+	CodePatch texcachehandletouchentry = { ptrTexCacheTouchEntry, "", "\xE9TCTE", 5, false };
+	u32 prevTex3;
+	NAKED void texCacheHandleTouchEntry() {
+		__asm {
+			push    ebx
+			push    esi
+			test edx, edx
+			jz __usePrevTex
+			mov prevTex3, edx
+			mov ecx, [edx]
+			and ecx, 0xFFFFFFF0
+			jmp ptrTexCacheTouchEntryCont
+
+			__usePrevTex :
+			mov edx, prevTex3
+			mov ecx, [edx]
+			and ecx, 0xFFFFFFF0
+			jmp ptrTexCacheTouchEntryCont
+		}
+	}
+
+	MultiPointer(ptrNoTexOpenGL, 0, 0, 0, 0x0064D878);
+	MultiPointer(ptrNoTexOpenGLCont, 0, 0, 0, 0x0064D883);
+	MultiPointer(ptrNoTexOpenGLSkip, 0, 0, 0, 0x0064DA52);
+	MultiPointer(loc_64D998, 0, 0, 0, 0x0064D998);
+	CodePatch texcachehandleopenglrender = { ptrNoTexOpenGL, "", "\xE9NTOG", 5, false };
+	NAKED void texCacheHandleOpenGLRender() {
+		__asm {
+			test edi, edi
+			jz __usePrevTex
+			mov ecx, [edi]
+			cmp ecx, 0xFFFFFFFF
+			jz __loc_64D878
+			jmp ptrNoTexOpenGLCont
+
+			__usePrevTex :
+			jmp ptrNoTexOpenGLSkip
+
+			__loc_64D878:
+			jmp loc_64D998
+		}
+	}
+
+	MultiPointer(ptrGridRenderScanBlock, 0, 0, 0, 0x005F94B8);
+	MultiPointer(ptrGridRenderScanBlockCont, 0, 0, 0, 0x005F94C0);
+	MultiPointer(sub_5F69A8, 0, 0, 0, 0x005F69A8);
+	CodePatch gridblockrenderhandlebadpointers = { ptrGridRenderScanBlock, "", "\xE9GRSB", 5, false };
+	u32 prevGridBlock;
+	NAKED void gridBlockRenderHandleBadPointers() {
+		__asm {
+			test esi, esi
+			jz __usePrevGridBlock
+			mov prevGridBlock, esi
+			mov     eax, [esi + 0x10]
+			call    sub_5F69A8
+			jmp ptrGridRenderScanBlockCont
+
+			__usePrevGridBlock :
+			mov esi, prevGridBlock
+			mov     eax, [esi + 0x10]
+			call    sub_5F69A8
+			jmp ptrGridRenderScanBlockCont
+		}
+	}
+
+	MultiPointer(ptrGridRenderScanBlockTexture, 0, 0, 0, 0x005F682B);
+	MultiPointer(ptrGridRenderScanBlockTextureCont, 0, 0, 0, 0x005F6833);
+	CodePatch gridblockrenderhandletextures = { ptrGridRenderScanBlockTexture, "", "\xE9GRBT", 5, false };
+	u32 prevGridBlockTexture;
+	NAKED void gridBlockRenderHandleTextures() {
+		__asm {
+			test ebx, ebx
+			jz __usePrevGridBlockTexture
+			mov prevGridBlockTexture, ebx
+			mov edi, 1
+			mov ecx, [ebx + 0x34]
+			jmp ptrGridRenderScanBlockTextureCont
+
+			__usePrevGridBlockTexture:
+			mov ebx, prevGridBlockTexture
+			mov edi, 1
+			mov ecx, [ebx + 0x34]
+			jmp ptrGridRenderScanBlockTextureCont
+		}
+	}
+
+	MultiPointer(ptrInteriorRenderTex, 0, 0, 0, 0x00653327);
+	MultiPointer(ptrInteriorRenderTexCont, 0, 0, 0, 0x0065332C);
+	CodePatch handleinteriortex = { ptrInteriorRenderTex, "", "\xE9HINT", 5, false };
+	u32 prevInteriorTex;
+	NAKED void handleInteriorTex() {
+		__asm {
+			test ebx, ebx
+			jz __usePrevTexture
+			mov prevInteriorTex, ebx
+			fild    dword ptr[ebx + 0x10]
+			fdivp   st(1), st
+			jmp ptrInteriorRenderTexCont
+
+			__usePrevTexture :
+			mov ebx, prevInteriorTex
+			fild    dword ptr[ebx + 0x10]
+			fdivp   st(1), st
+			jmp ptrInteriorRenderTexCont
+		}
+	}
+
+	MultiPointer(ptrDrawSurfaceFace, 0, 0, 0, 0x0062C9E0);
+	MultiPointer(ptrDrawSurfaceFaceCont, 0, 0, 0, 0x0062C9E6);
+	CodePatch rendersurfacehandlepointers = { ptrDrawSurfaceFace, "", "\xE9RDFC", 5, false };
+	NAKED void renderSurfaceHandlePointers() {
+		__asm {
+			cmp ecx, 0x30
+			jle __abort
+			mov     ebx, ecx
+			test    byte ptr[ebx + 0x30], 0x30
+			jmp ptrDrawSurfaceFaceCont
+
+			__abort:
+			pop edx
+			pop esi
+			pop ebx
+			retn
+		}
+	}
+
 	struct Init {
 		Init() {
+			//Patches that handle missing textures with the OpenGL renderer
+			//if (std::filesystem::exists("Nova.vol"))
+			//{
+				texcachehandlemissingtex.DoctorRelative((u32)texCacheHandleMissingTex, 1).Apply(true);
+				texcachehandlecurrentround.DoctorRelative((u32)texCacheHandleCurrentRound, 1).Apply(true);
+				texcachehandletouchentry.DoctorRelative((u32)texCacheHandleTouchEntry, 1).Apply(true);
+				texcachehandleopenglrender.DoctorRelative((u32)texCacheHandleOpenGLRender, 1).Apply(true);
+				gridblockrenderhandlebadpointers.DoctorRelative((u32)gridBlockRenderHandleBadPointers, 1).Apply(true);
+				gridblockrenderhandletextures.DoctorRelative((u32)gridBlockRenderHandleTextures, 1).Apply(true);
+				handleinteriortex.DoctorRelative((u32)handleInteriorTex, 1).Apply(true);
+				rendersurfacehandlepointers.DoctorRelative((u32)renderSurfaceHandlePointers, 1).Apply(true);
+			//}
+
 			//resourcelockcheck.DoctorRelative((u32)resourceLockCheck, 1).Apply(true);
 
-			customweaponcoll0err1.DoctorRelative((u32)customWeaponColl0Err1, 1).Apply(true);
-			customweaponcoll0err2.DoctorRelative((u32)customWeaponColl0Err2, 1).Apply(true);
+			//customweaponcoll0err1.DoctorRelative((u32)customWeaponColl0Err1, 1).Apply(true);
+			//customweaponcoll0err2.DoctorRelative((u32)customWeaponColl0Err2, 1).Apply(true);
 
 			missingvehicleid.DoctorRelative((u32)missingVehicleID, 1).Apply(true);
 			missingvehicleid2.DoctorRelative((u32)missingVehicleID2, 1).Apply(true);
@@ -1614,6 +1831,8 @@ namespace ExeFixes {
 			clientconnectgetsensorcount.DoctorRelative((u32)clientConnectGetSensorCount, 1).Apply(true);
 			weaponslotloadfix.DoctorRelative((u32)weaponSlotLoadFix, 1).Apply(true);
 
+			//Player vehicle AI pilot field exclude
+			aipilotfieldexclude.DoctorRelative((u32)AIPilotFieldExclude, 1).Apply(true);
 
 			//MultiPointer(ptrNavRedirect, 0, 0, 0, 0x0058C322);
 			if (VersionSnoop::GetVersion() == VERSION::v001004) {
@@ -1730,7 +1949,7 @@ namespace ExeFixes {
 			//Herc
 			uncapHercCameraAnimationRate.Apply(true);
 			uncapHercShapeAnimationRate.Apply(true);
-			//uncapHercNetSync.Apply(true); - NOPE, this breaks vehicles when they shoot
+			//uncapHercNetSync.Apply(true); //- NOPE, this breaks vehicles when they shoot
 
 			//Query the ENTIRE $Inet::Master array, not just the 1st entry.
 			masterqueryall.DoctorRelative((u32)masterQueryAll, 1).Apply(true);

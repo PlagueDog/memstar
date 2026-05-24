@@ -123,6 +123,7 @@ namespace OpenGLFixes
 	MultiPointer(ptrMinimizeWindowCall, 0, 0, 0x005777E5, 0x0057A9ED);
 	MultiPointer(ptrMinimizeWindowCallRetn, 0, 0, 0x00577812, 0x0057AA1A);
 	CodePatch minimizecallintercept = { ptrMinimizeWindowCall, "", "\xE9MWCL", 5, false };
+	CodePatch minimizecallinterceptUnpatch = { ptrMinimizeWindowCall, "", "\x85\xF6\x75\x29\x8B", 5, false };
 	NAKED void MinimizeCallIntercept()
 	{
 		__asm {
@@ -185,6 +186,9 @@ namespace OpenGLFixes
 		}
 	}
 
+	MultiPointer(ptrCanvasSurfaceChanged, 0, 0, 0, 0x005C8F60);
+	CodePatch disableCanvasForcedOverlap = { ptrCanvasSurfaceChanged, "\x53", "\xC3", 1, false };
+
 	MultiPointer(ptrOGLFullScreen1, 0, 0, 0x0063CE88, 0x0064BDC8);
 	MultiPointer(ptrOGLFullScreen2, 0, 0, 0x0063CEEA, 0x0064BE2A);
 	BuiltInFunction("OpenGL::windowedFullscreen", _openglwindowedfullscreen)
@@ -196,23 +200,27 @@ namespace OpenGLFixes
 		//HWND windowHandle = FindWindowA(NULL, "Starsiege");
 		if (arg1.compare("false") == 0)
 		{
-			CodePatch WindowMinimizeOnLoseFocus = { ptrMinimizeWindowMessage,"","\x20",1,false };
-			WindowMinimizeOnLoseFocus.Apply(true);
-			CodePatch genericCodePatch = { ptrOGLFullScreen1,"","\xF0",1,false };
-			genericCodePatch.Apply(true);
-			CodePatch genericCodePatch0 = { ptrOGLFullScreen2,"","\x04",1,false };
-			genericCodePatch0.Apply(true);
-			//patchchangedisplaysettings.DoctorRelative((u32)unpatchChangeDisplaySettings, 1).Apply(true);
+			//CodePatch WindowMinimizeOnLoseFocus = { ptrMinimizeWindowMessage,"","\x20",1,false };
+			//WindowMinimizeOnLoseFocus.Apply(true);
+			//CodePatch genericCodePatch = { ptrOGLFullScreen1,"","\xF0",1,false };
+			//genericCodePatch.Apply(true);
+			//CodePatch genericCodePatch0 = { ptrOGLFullScreen2,"","\x04",1,false };
+			//genericCodePatch0.Apply(true);
+			patchchangedisplaysettings.DoctorRelative((u32)unpatchChangeDisplaySettings, 1).Apply(true);
+			minimizecallinterceptUnpatch.Apply(true);
+			disableCanvasForcedOverlap.Apply(false);
 		}
 		else if (arg1.compare("true") == 0)
 		{
-			CodePatch WindowMinimizeOnLoseFocus = { ptrMinimizeWindowMessage,"","\x30",1,false };
-			WindowMinimizeOnLoseFocus.Apply(true);
-			CodePatch genericCodePatch = { ptrOGLFullScreen1,"","\x00",1,false };
+			//CodePatch WindowMinimizeOnLoseFocus = { ptrMinimizeWindowMessage,"","\x30",1,false };
+			//WindowMinimizeOnLoseFocus.Apply(true);
+			//CodePatch genericCodePatch = { ptrOGLFullScreen1,"","\x00",1,false };
 			//genericCodePatch.Apply(true);
-			CodePatch genericCodePatch0 = { ptrOGLFullScreen2,"", "\x0A",1,false}; //CDS_FULLSCREEN
-			genericCodePatch0.Apply(true);
-			//patchchangedisplaysettings.DoctorRelative((u32)patchChangeDisplaySettings, 1).Apply(true);
+			//CodePatch genericCodePatch0 = { ptrOGLFullScreen2,"", "\x02",1,false}; //CDS_FULLSCREEN 
+			//genericCodePatch0.Apply(true);
+			patchchangedisplaysettings.DoctorRelative((u32)patchChangeDisplaySettings, 1).Apply(true);
+			minimizecallintercept.DoctorRelative((u32)MinimizeCallIntercept, 1).Apply(true);
+			disableCanvasForcedOverlap.Apply(true);
 			//SetWindowPos(windowHandle, HWND_TOP, 0, 0, screen.x, screen.y, 0);
 		}
 		return "true";
@@ -370,9 +378,6 @@ namespace OpenGLFixes
 			AMDtankAA.Apply(false);
 		}
 	}
-
-	MultiPointer(ptrCanvasSurfaceChanged, 0, 0, 0, 0x005C8F60);
-	CodePatch disableCanvasForcedOverlap = { ptrCanvasSurfaceChanged, "", "\xC3", 1, false };
 
 	//OPENGL SCALING FUNCTIONS
 	//Scaling

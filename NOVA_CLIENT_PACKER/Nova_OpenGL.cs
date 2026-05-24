@@ -1,6 +1,8 @@
 //No need to load the rest of this file if the client is a headless server
-if ($cargv1 != "-s")
+if ($cargv1 == "-s")
 {
+	return;
+}
 $GuiEdit::GridSnapX = 1;
 $GuiEdit::GridSnapY = 1;
 // $winconsoleenabled=1;
@@ -196,18 +198,6 @@ function Nova::containCursor()
             Nova::setCursorLoc(%X, 479);
         }
     }
-	
-    //if($pref::GWC::SIM_FS_MODE == "Upscaled")
-    //{
-    //    if($pref::GWC::SIM_FS_HEIGHT < $Nova::SystemResolution[height])
-    //    {
-    //        if(getWindowPosition(x) > 0 && getWindowPosition(y) > 0)
-    //        {
-    //            $canvas::Xaxis = getWindowPosition(x);
-    //            $canvas::Yaxis = getWindowPosition(y);
-    //        }
-    //    }
-    //}
 }
     
 function Nova::isAMD()
@@ -226,10 +216,10 @@ function toggleBorder()
 	{
 		return;
 	}
-    if(Nova::isAMD())
-    {
-        return;
-    }
+    //if(Nova::isAMD())
+    //{
+    //    return;
+    //}
     $pref::windowBorder^=1;
     if(!$pref::windowBorder)
     {
@@ -300,11 +290,11 @@ function Nova::handleCanvasAdjustments()
 			enableWindowBorder();
             if($canvas::Yaxis < 0)
             {
-                schedule("setWindowPos($canvas::Xaxis-0,0, $pref::GWC::SIM_FS_WIDTH+6, $pref::GWC::SIM_FS_HEIGHT+29);",0.1);
+                schedule("setWindowPos($canvas::Xaxis-0,0, $pref::GWC::SIM_FS_WIDTH+6, $pref::GWC::SIM_FS_HEIGHT+29, noMove, noSize);",0.1);
             }
             else
             {
-                schedule("setWindowPos($canvas::Xaxis-0,$canvas::Yaxis-0, $pref::GWC::SIM_FS_WIDTH+6, $pref::GWC::SIM_FS_HEIGHT+29);",0.1);
+                schedule("setWindowPos($canvas::Xaxis-0,$canvas::Yaxis-0, $pref::GWC::SIM_FS_WIDTH+6, $pref::GWC::SIM_FS_HEIGHT+29, noMove, noSize);",0.1);
             }
         }
         else
@@ -319,7 +309,7 @@ function Nova::updateWindowScale()
 {
 	if(getWindowSize(width) < $Nova::SystemResolution[width] && getWindowSize(height) < $Nova::SystemResolution[height])
 	{
-		setWindowPos($canvas::Xaxis-0,$canvas::Yaxis-0, $pref::GWC::SIM_FS_WIDTH+6, $pref::GWC::SIM_FS_HEIGHT+29);
+		setWindowPos($canvas::Xaxis-0,$canvas::Yaxis-0, $pref::GWC::SIM_FS_WIDTH+6, $pref::GWC::SIM_FS_HEIGHT+29, noMove);
 	}
 }
 
@@ -388,7 +378,12 @@ function mainmenuGUI::onOpen::handleOpenGL()
 		//{
 			schedule("Nova::FlushCanvas();",0.15);
 		//}
-	}	
+	}
+	if($pref::GWC::SIM_FS_HEIGHT >= $Nova::SystemResolution[height])
+    {
+		enableWindowBorder();
+		disableWindowBorder();
+	}
 }
 
 function mainmenuGUI::onClose::handleOpenGL()
@@ -540,7 +535,7 @@ function Nova::gotosimres()
     
 function Nova::FlushCanvas()
 {
-	if($pref::GWC::SIM_FS_MODE != "Upscaled")
+	if($pref::GWC::SIM_FS_MODE != "Upscaled" || isObject(playGUI) || isObject(mapviewGUI))
 	{
 		return;
 	}
@@ -555,7 +550,8 @@ function Nova::FlushCanvas()
         return;
     }
     
-    if(!Nova::isAMD())
+    // if(!Nova::isAMD())
+    if(true)
     {
         disableWindowBorder();
         schedule("enableWindowBorder();",0.025);
@@ -668,6 +664,13 @@ function editorGUI::onOpen::handleOpenGL()
 
 function Nova::initScriptGLContext()
 {
+	//if(!isObject(655))
+	//{
+	//	newObject(editCamera, SimCameraEdit);
+	//}
+	//focusCamera(655);
+	//return;
+	
 	if($pref::GWC::SIM_FS_MODE != "Upscaled" || $zzPendingReload)
 	{
 		return;
@@ -695,7 +698,7 @@ function Nova::initScriptGLContext()
 	//IDPBA_LOADING_RIGHT    = 00170054, "";
 	$_initRenderContext=1;
 	$_preInitRenderContextGUI = $currentGUI;
-	schedule("playDemo(\"mods/ScriptGL/RenderContext\");",0.1);
+	schedule("playDemo(\"mods/ScriptGL/RenderContext\");",0);
 }
 
 function playGUI::onOpen::handleOpenGL()
@@ -717,12 +720,12 @@ function playGUI::onOpen::handleOpenGL()
 	{
 		$_initRenderContext='';
 		client::sendKeyInput('escape');
-		schedule("client::sendKeyInput('escape');",0); //Just incase the first escape doesn't fire correctly
+		schedule("client::sendKeyInput('escape');guiload(String::Replace($_preInitRenderContextGUI, \"GUI\", \".gui\"));clientCursorOn();if($_pref::spawnFadein){$_pref::spawnFadein=0;$pref::spawnFadein=1;}if($currentGUI != introGUI && !$_NotInNovaUI){$_NotInNovaUI=false;modloadergui::onOpen();}",0); //Just incase the first escape doesn't fire correctly
 		disconnect();
 		//schedule("guiload(" @ String::Replace($_preInitRenderContextGUI, "GUI", ".gui") @ ");clientCursorOn();",0.05);
-		schedule("guiload(String::Replace($_preInitRenderContextGUI, \"GUI\", \".gui\"));clientCursorOn();",0.05);
-		schedule("if(!$pref::shellScriptGL){Nova::flushCanvas();}",0.06);
-		schedule("if($_pref::spawnFadein){$_pref::spawnFadein=0;$pref::spawnFadein=1;}if($currentGUI != introGUI && !$_NotInNovaUI){$_NotInNovaUI=false;modloadergui::onOpen();}",0.065);
+		//schedule("guiload(String::Replace($_preInitRenderContextGUI, \"GUI\", \".gui\"));clientCursorOn();",0.05);
+		//schedule("if(!$pref::shellScriptGL){Nova::flushCanvas();}",0.06);
+		//schedule("if($_pref::spawnFadein){$_pref::spawnFadein=0;$pref::spawnFadein=1;}if($currentGUI != introGUI && !$_NotInNovaUI){$_NotInNovaUI=false;modloadergui::onOpen();}",0.065);
 		
 		//Reconfigure the loading screen back to its original assets
 		//IDPAL_LOADING = 00180010, "loadConnect.ppl";
@@ -759,7 +762,7 @@ function playGUI::onOpen::handleOpenGL()
         Nova::handleCanvasAdjustments();
         Nova::toggleCockpitShake(1);
         Nova::toggleCollisionMesh(1);
-        Nova::toggleSmoothTankAligns();
+        //Nova::toggleSmoothTankAligns();
         Nova::toggleCockpitShake();
 		Nova::determineShadows();
         
@@ -904,11 +907,17 @@ function waitroomGUI::onOpen::handleOpenGL()
 	{
 		Nova::disableFadeEvents();
 	}
+	renameObject(Nova::findGuiTagControl(waitroomgui, IDSTR_READY), WaitroomReadyButton);
    // if($OpenGL::Active)
    // {
        // schedule("if(isObject('NamedGuiSet\\ScriptGL')){deleteObject('NamedGuiSet\\ScriptGL');}",0.5);
        // schedule("if(isObject('NamedGuiSet\\ScriptGL')){deleteObject('NamedGuiSet\\ScriptGL');}",0.5);
    // }
+}
+
+function WaitroomReadyButton::onAction()
+{
+	Nova::enableFadeEvents();
 }
 
 function scriptGL::hud::onPreDraw()
@@ -1225,7 +1234,6 @@ Memstar::addReplacement("cc6bddd5","");
 Memstar::addReplacement("5663120b","");
 Memstar::addReplacement("ecd39446","");
 console::mute(false);
-}
 
 if(Nova::isAMD())
 {

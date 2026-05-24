@@ -1372,6 +1372,20 @@ return(output);
 		return 0;
 	}
 
+	MultiPointer(ptrSmackerVolume, 0, 0, 0, 0x004E5E3A);
+	MultiPointer(ptrSmackerVolumeCont, 0, 0, 0, 0x004E5E40);
+	CodePatch smackervolume = { ptrSmackerVolume,"","\xE9SMKV",5,false };
+	//float vehicleMassMathFloat1 = 0.050000001;
+	BuiltInVariable("pref::smackerVolume", float, prefsmackervolume, 1);
+	float div2 = 2;
+	NAKED void smackerVolume() {
+		__asm {
+			fadd prefsmackervolume
+			fdiv div2
+			jmp ptrSmackerVolumeCont
+		}
+	}
+
 	struct Init {
 		Init() {
 			clientinitredirect.DoctorRelative((u32)ClientInitRedirect_1004r, 1).Apply(true);
@@ -1383,6 +1397,9 @@ return(output);
 			numberweaponscheck.Apply(true);
 			numbervehiclescheck.Apply(true);
 			numbercomponentscheck.Apply(true);
+
+			//Adjustable smacker video volume
+			smackervolume.DoctorRelative((u32)smackerVolume, 1).Apply(true);
 
 			if (std::filesystem::exists("Nova.vol"))
 			{
@@ -1409,9 +1426,9 @@ return(output);
 				gpuinfo.DoctorRelative((u32)gpuInfo, 1).Apply(true);
 
 				//Campaign pause dialogs
-				pauseevent.DoctorRelative((u32)pauseEvent, 1).Apply(true);
-				simprefspauseevent.DoctorRelative((u32)simPrefsPauseEvent, 1).Apply(true);
-				canvas_handledlgclose.DoctorRelative((u32)canvas_handleDLGClose, 1).Apply(true);
+				//pauseevent.DoctorRelative((u32)pauseEvent, 1).Apply(true);
+				//simprefspauseevent.DoctorRelative((u32)simPrefsPauseEvent, 1).Apply(true);
+				//canvas_handledlgclose.DoctorRelative((u32)canvas_handleDLGClose, 1).Apply(true);
 
 				//Vehicle::onAction events
 				//vehicleturbo.DoctorRelative((u32)vehicleTurbo, 1).Apply(true);
@@ -1430,7 +1447,7 @@ return(output);
 			}
 			if (!std::filesystem::exists("Nova.vol"))
 			{
-				//Patch in the recording fix without Nova.vol
+				//Patch in the recording fix even without Nova.vol
 				_1004VersionHandshake.Apply(true);
 				_1004JoinVersionHandshake.Apply(true);
 			}
