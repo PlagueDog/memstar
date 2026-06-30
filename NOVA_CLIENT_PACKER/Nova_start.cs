@@ -25,6 +25,7 @@ function modloaderInitERRGui::onClose(){}
 
 function __clientBegin()
 {   
+	exec("Nova_GuiLib.cs");
     ##Uncomment to disable OpenGL surface manipulation
     //deleteFunctions("OpenGL::shif*");
     //deleteFunctions("OpenGL::scal*");
@@ -282,15 +283,15 @@ function Nova::queryReplacementFile(%file)
     exec( "darkstar.strings.cs" );
     exec( "addendum.strings.cs" );
     
-    // check disk free space after gui strings are loaded
-    // because this function uses a gui string
-    checkDiskFreeSpace(8);
-    
     // load up the sim strings and sfx strings to ensure all native gui/dat lists/objects have their TagIDs
     exec( "sim.strings.cs" );
     exec( "sfx.strings.cs" );
     exec( "gui.strings.cs" );
-    
+        
+    // check disk free space after gui strings are loaded
+    // because this function uses a gui string
+    checkDiskFreeSpace(8);
+	
     //Empty all the GUI function calls
     %i=100001;
     while(%i++ < 100036)
@@ -310,6 +311,11 @@ function Nova::queryReplacementFile(%file)
         eval("function " @ %gui @ "::NovaFunction(){}");
         }
     }
+	
+	//Empty the editor GUI function calls as well
+	function editorGUI::onOpen(){}
+	function editorGUI::onClose(){}
+	
     //--------------------------------------
     if ($CmdLineServer || isFile("dbstarsiege.ilc") || isFile("rbstarsiege.ilc"))
     {
@@ -637,3 +643,4 @@ function __resumeClientInit()
 
 function Engine::EndFrame(){}
 function Nova::containCursor(){}
+Nova::setConsoleFont("if_mr_10b.pft");

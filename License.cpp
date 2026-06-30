@@ -13,7 +13,7 @@ namespace Licence {
 			Console::echo("%s for Starsiege", VER_PRODUCTNAME_STR);
 			Console::echo("------------------");
 			//Console::echo("Version: %s", VER_FILEVERSION_STR);
-			Console::echo("Version: 0.1 DEV", VER_FILEVERSION_STR);
+			Console::echo("Built For Nova Version: 0.3 BETA", VER_FILEVERSION_STR);
 		}
 
 //#ifdef VER_SPECIAL_STR
@@ -28,10 +28,10 @@ namespace Licence {
 		Console::echo("------------------");
 		//Console::echo("%s", VER_LEGALCOPYRIGHT_STR);
 		//Console::echo("This extension would not be possible without everyone that blazed the trail before me");
-		Console::echo("Initial version of mem.dll written and published by NoFix and floodyberry.");
+		Console::echo("Initial version of mem.dll written and published by NoFix and floodberry.");
 		Console::echo("mem.dll continued on via Nova by PlagueDog.");
 		Console::echo("Source available at https://github.com/PlagueDog/memstar");
-		Console::echo("Client source scripts/assets available via extraction from Nova.vol.");
+		Console::echo("Nova source scripts/assets available via extraction from Nova.vol or Github.");
 
 		return "true";
 	}

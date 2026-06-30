@@ -1612,205 +1612,205 @@ function Nova::getVehicleMass(%id, %type)
 	return %return;
 }
 
-function getGuiObjectID(%id)
-{
-	if(!isNumeric(%id))
-	{
-		newObject(dummyGuiObject, Simgui::control, 0, 0, 0, 0);
-		addToSet(%id,dummyGuiObject);
-		%guiObjectID = getGroup(%id @ "\\dummyGuiObject");
-		deleteObject(%id @ "\\dummyGuiObject");
-		return %guiObjectID;
-	}
-	return %guiObject;
-}
-
-function Nova::getGuiObjectPosition(%id)
-{
-	if(!isObject(%id))
-	{
-		echo("Nova::getGuiObjectPosition: Object ", %id, " not found.");
-		return 0;
-	}
-
-	if(!isNumeric(%id))
-	{
-		%guiObject = getGuiObjectID(%id);
-		return getGuiObjectPosition(%guiObject);
-	}
-	//Nova::disableInspectWindow();
-	//inspectObject(%id);
-	//Nova::enableInspectWindow();
-	//return $inspector::gObjectX @ "," @ $inspector::gObjectY;
-	return getGuiObjectPosition(%id);
-}
-
-function Nova::getGuiObjectExtent(%id)
-{
-	if(!isObject(%id))
-	{
-		echo("Nova::getGuiObjectPosition: Object ", %id, " not found.");
-		return 0;
-	}
-	
-	if(!isNumeric(%id))
-	{
-		%guiObject = getGuiObjectID(%id);
-		return getGuiObjectExtent(%guiObject);
-	}
-	//Nova::disableInspectWindow();
-	//inspectObject(%id);
-	//Nova::enableInspectWindow();
-	//return $inspector::gObjectXext @ "," @ $inspector::gObjectYext;
-	return getGuiObjectExtent(%id);
-}
-
-function Nova::findGuiTagControl(%groupID, %tagID)
-{
-	if(!strlen(%groupID)){echo("Nova::findGuiTagControl(groupID, tagID);");return;}
-	if(!strlen(%tagID)){echo("Nova::findGuiTagControl(groupID, tagID);");return;}
-	if(!isObject(%groupID)){echo("Nova::findGuiTagControl: group not found.");return;}
-	if(*%tagID == "<INVALID TAG>"){echo("Nova::findGuiTagControl: invalid tag ID.");return;}
-	$Nova::foundTagControl = "";
-	
-	function Nova::findGuiTagControl_INTERNAL(%groupID, %tagID)
-	{
-	while(getNextObject(%groupID, %iter))
-	{
-		%iter = getNextObject(%groupID, %iter);
-		if(getNextObject(%iter, 0))
-		{
-			Nova::findGuiTagControl_INTERNAL(%iter, %tagID);
-		}
-		if(Nova::getGuiObjectControlID(%iter) == %tagID)
-		{
-			$Nova::foundTagControl = %iter; //this variable will be 'returned' by Nova::findGuiTagControl
-			return true;
-		}
-	}
-	}
-	
-	Nova::findGuiTagControl_INTERNAL(%groupID, %tagID);
-	
-	//Purge the callback function
-	deleteFunctions("Nova::findGuiTagControl_INTERNAL");
-	return $Nova::foundTagControl;
-}
-
-function Nova::getGuiObjectControlID(%id)
-{
-	if(!isObject(%id))
-	{
-		echo("Nova::getGuiObjectControlID: Object ", %id, " not found.");
-		return 0;
-	}
-	if(!isNumeric(%id))
-	{
-		%guiObject = getGuiObjectID(%id);
-		return getGuiObjectControlID(%guiObject);
-	}
-	return getGuiObjectControlID(%id);
-}
-
-function Nova::setGuiObjectPosition(%id, %x, %y)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectPosition(%id, %x, %y);
-	}
-	return setGuiObjectPosition(%id, %x, %y);
-}
-
-function Nova::setGuiObjectExtent(%id, %x, %y)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectExtent(%id, %x, %y);
-	}
-	return setGuiObjectExtent(%id, %x, %y);
-}
-
-function Nova::setGuiObjectOpaque(%id, %bool)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectOpaque(%id, %bool);
-	}
-	return setGuiObjectOpaque(%id, %bool);
-}
-
-function Nova::setGuiObjectBorder(%id, %bool)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectBorder(%id, %bool);
-	}
-	return setGuiObjectBorder(%id, %bool);
-}
-
-function Nova::setGuiObjectFillColor(%id, %index)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectFillColor(%id, %index);
-	}
-	return setGuiObjectFillColor(%id, %index);
-}
-
-function Nova::setGuiObjectHighlightColor(%id, %index)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectHighlightColor(%id, %index);
-	}
-	return setGuiObjectHighlightColor(%id, %index);
-}
-
-function Nova::setGuiObjectDisableColor(%id, %index)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectDisableColor(%id, %index);
-	}
-	return setGuiObjectDisableColor(%id, %index);
-}
-
-function Nova::setGuiObjectBorderColor(%id, %index)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectBorderColor(%id, %index);
-	}
-	return setGuiObjectBorderColor(%id, %index);
-}
-
-function Nova::setGuiObjectBorderSelectColor(%id, %index)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectBorderSelectColor(%id, %index);
-	}
-	return setGuiObjectBorderSelectColor(%id, %index);
-}
-
-function Nova::setGuiObjectBorderDisableColor(%id, %index)
-{
-	if(!isNumeric(%id))
-	{
-		%id = getGuiObjectID(%id);
-		return setGuiObjectBorderDisableColor(%id, %index);
-	}
-	return setGuiObjectBorderDisableColor(%id, %index);
-}
+//function getGuiObjectID(%id)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		newObject(dummyGuiObject, Simgui::control, 0, 0, 0, 0);
+//		addToSet(%id,dummyGuiObject);
+//		%guiObjectID = getGroup(%id @ "\\dummyGuiObject");
+//		deleteObject(%id @ "\\dummyGuiObject");
+//		return %guiObjectID;
+//	}
+//	return %guiObject;
+//}
+//
+//function Nova::getGuiObjectPosition(%id)
+//{
+//	if(!isObject(%id))
+//	{
+//		echo("Nova::getGuiObjectPosition: Object ", %id, " not found.");
+//		return 0;
+//	}
+//
+//	if(!isNumeric(%id))
+//	{
+//		%guiObject = getGuiObjectID(%id);
+//		return getGuiObjectPosition(%guiObject);
+//	}
+//	//Nova::disableInspectWindow();
+//	//inspectObject(%id);
+//	//Nova::enableInspectWindow();
+//	//return $inspector::gObjectX @ "," @ $inspector::gObjectY;
+//	return getGuiObjectPosition(%id);
+//}
+//
+//function Nova::getGuiObjectExtent(%id)
+//{
+//	if(!isObject(%id))
+//	{
+//		echo("Nova::getGuiObjectPosition: Object ", %id, " not found.");
+//		return 0;
+//	}
+//	
+//	if(!isNumeric(%id))
+//	{
+//		%guiObject = getGuiObjectID(%id);
+//		return getGuiObjectExtent(%guiObject);
+//	}
+//	//Nova::disableInspectWindow();
+//	//inspectObject(%id);
+//	//Nova::enableInspectWindow();
+//	//return $inspector::gObjectXext @ "," @ $inspector::gObjectYext;
+//	return getGuiObjectExtent(%id);
+//}
+//
+//function Nova::findGuiTagControl(%groupID, %tagID)
+//{
+//	if(!strlen(%groupID)){echo("Nova::findGuiTagControl(groupID, tagID);");return;}
+//	if(!strlen(%tagID)){echo("Nova::findGuiTagControl(groupID, tagID);");return;}
+//	if(!isObject(%groupID)){echo("Nova::findGuiTagControl: group not found.");return;}
+//	if(*%tagID == "<INVALID TAG>"){echo("Nova::findGuiTagControl: invalid tag ID.");return;}
+//	$Nova::foundTagControl = "";
+//	
+//	function Nova::findGuiTagControl_INTERNAL(%groupID, %tagID)
+//	{
+//	while(getNextObject(%groupID, %iter))
+//	{
+//		%iter = getNextObject(%groupID, %iter);
+//		if(getNextObject(%iter, 0))
+//		{
+//			Nova::findGuiTagControl_INTERNAL(%iter, %tagID);
+//		}
+//		if(Nova::getGuiObjectControlID(%iter) == %tagID)
+//		{
+//			$Nova::foundTagControl = %iter; //this variable will be 'returned' by Nova::findGuiTagControl
+//			return true;
+//		}
+//	}
+//	}
+//	
+//	Nova::findGuiTagControl_INTERNAL(%groupID, %tagID);
+//	
+//	//Purge the callback function
+//	deleteFunctions("Nova::findGuiTagControl_INTERNAL");
+//	return $Nova::foundTagControl;
+//}
+//
+//function Nova::getGuiObjectControlID(%id)
+//{
+//	if(!isObject(%id))
+//	{
+//		echo("Nova::getGuiObjectControlID: Object ", %id, " not found.");
+//		return 0;
+//	}
+//	if(!isNumeric(%id))
+//	{
+//		%guiObject = getGuiObjectID(%id);
+//		return getGuiObjectControlID(%guiObject);
+//	}
+//	return getGuiObjectControlID(%id);
+//}
+//
+//function Nova::setGuiObjectPosition(%id, %x, %y)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectPosition(%id, %x, %y);
+//	}
+//	return setGuiObjectPosition(%id, %x, %y);
+//}
+//
+//function Nova::setGuiObjectExtent(%id, %x, %y)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectExtent(%id, %x, %y);
+//	}
+//	return setGuiObjectExtent(%id, %x, %y);
+//}
+//
+//function Nova::setGuiObjectOpaque(%id, %bool)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectOpaque(%id, %bool);
+//	}
+//	return setGuiObjectOpaque(%id, %bool);
+//}
+//
+//function Nova::setGuiObjectBorder(%id, %bool)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectBorder(%id, %bool);
+//	}
+//	return setGuiObjectBorder(%id, %bool);
+//}
+//
+//function Nova::setGuiObjectFillColor(%id, %index)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectFillColor(%id, %index);
+//	}
+//	return setGuiObjectFillColor(%id, %index);
+//}
+//
+//function Nova::setGuiObjectHighlightColor(%id, %index)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectHighlightColor(%id, %index);
+//	}
+//	return setGuiObjectHighlightColor(%id, %index);
+//}
+//
+//function Nova::setGuiObjectDisableColor(%id, %index)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectDisableColor(%id, %index);
+//	}
+//	return setGuiObjectDisableColor(%id, %index);
+//}
+//
+//function Nova::setGuiObjectBorderColor(%id, %index)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectBorderColor(%id, %index);
+//	}
+//	return setGuiObjectBorderColor(%id, %index);
+//}
+//
+//function Nova::setGuiObjectBorderSelectColor(%id, %index)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectBorderSelectColor(%id, %index);
+//	}
+//	return setGuiObjectBorderSelectColor(%id, %index);
+//}
+//
+//function Nova::setGuiObjectBorderDisableColor(%id, %index)
+//{
+//	if(!isNumeric(%id))
+//	{
+//		%id = getGuiObjectID(%id);
+//		return setGuiObjectBorderDisableColor(%id, %index);
+//	}
+//	return setGuiObjectBorderDisableColor(%id, %index);
+//}
 
 function Nova::getObjectRotation(%id, %axis)
 {
@@ -2006,4 +2006,46 @@ function Nova::externalSetCollMeshColors()
 	Nova::setCollMeshColor("undamaged", %u_r, %u_g, %u_b);
 	Nova::setCollMeshColor("damaged", %d_r, %d_g, %d_b);
 	Nova::setCollMeshColor("critical", %c_r, %c_g, %c_b);
+}
+
+function Nova::getVehicleStatus(%id)
+{
+	if(!strlen(%id))
+	{
+		%id = 0;
+	}
+	if(!isObject(%id))
+	{
+		echo("Nova::getVehicleStatus -> Object(", %id, ") not found.");
+		return;
+	}
+	
+	if(!isVehicle(%id))
+	{
+		echo("Nova::getVehicleStatus -> Object(", %id, ") is not a vehicle.");
+		return;
+	}
+	deleteVariables("partStatus*");
+	dumpDamage(%id);
+}
+
+function Nova::determineConsoleFont()
+{
+	%windowHeight = getWindowSize(height);
+	if(%windowHeight <= 640)
+	{
+		Nova::setConsoleFont("if_mr_10b.pft");
+	}
+	else if(%windowHeight <= 720)
+	{
+		Nova::setConsoleFont("if_mr_12b.pft");
+	}
+	else if(%windowHeight <= 1080)
+	{
+		Nova::setConsoleFont("if_mr_14b.pft");
+	}
+	else if(%windowHeight <= 1440)
+	{
+		Nova::setConsoleFont("if_mr_18b.pft");
+	}
 }

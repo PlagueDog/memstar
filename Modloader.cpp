@@ -1554,6 +1554,26 @@ namespace ModloaderMain {
 		}
 	}
 
+	MultiPointer(ptrBadPacketRate, 0, 0, 0, 0x006909A2);
+	MultiPointer(ptrBadPacketRateCont, 0, 0, 0, 0x006909A8);
+	CodePatch checkbadpacketrate = { ptrBadPacketRate, "", "\xE9_CBP", 5, false };
+	NAKED void checkBadPacketRate() {
+		__asm {
+			xor edx, edx
+			cmp ebx, 0
+			jle __jle
+			div ebx
+			mov ebx, eax
+			jmp ptrBadPacketRateCont
+
+			__jle:
+			add ebx, 1
+			div ebx
+			mov ebx, eax
+			jmp ptrBadPacketRateCont
+		}
+	}
+
 	MultiPointer(ptrPacketRateDefault, 0, 0, 0, 0x0069094E);
 	CodePatch PacketRateDefault = { ptrPacketRateDefault,"","\x00\x10",2,false };
 	MultiPointer(ptrPacketRateMax, 0, 0, 0, 0x00690974);
@@ -2839,8 +2859,28 @@ namespace ModloaderMain {
 		return getModName(argv[0]);
 	}
 
+	BuiltInVariable("pref::vehicleSwap", bool, prefvehicleswap, 0);
+	MultiPointer(ptrVehicleTabSelect, 0, 0, 0, 0x00540965);
+	MultiPointer(ptrVehicleTabSelectNotify, 0, 0, 0, 0x0054097D);
+	MultiPointer(ptrVehicleTabSelectResume, 0, 0, 0, 0x0054096C);
+	CodePatch vehicleswap = { ptrVehicleTabSelect, "", "\xE9VSWP", 5, false };
+	NAKED void vehicleSwap() {
+		__asm {
+			mov al, [ebx + 0x5D]
+			cmp prefvehicleswap, 0
+			je __je
+			jmp ptrVehicleTabSelectResume
+
+			__je:
+			jmp ptrVehicleTabSelectNotify
+		}
+	}
+
 	struct Init {
 		Init() {
+			//Vehicle hot swapping
+			vehicleswap.DoctorRelative((u32)vehicleSwap, 1).Apply(true);
+
 			//Internal
 			checkpacketlimits.DoctorRelative((u32)checkPacketLimits, 1).Apply(true);
 
@@ -2946,6 +2986,7 @@ namespace ModloaderMain {
 
 			packetSizeDefault_patch.Apply(true);
 			packetUncapped.Apply(true);
+			checkbadpacketrate.DoctorRelative((u32)checkBadPacketRate, 1).Apply(true);
 
 			packetStreamBufferSize_patch.Apply(true);
 

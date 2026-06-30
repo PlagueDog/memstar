@@ -192,179 +192,95 @@ namespace Intercepts {
 
 	char* partName;
 	float partDamage;
-	float partDamageMax;
+	int partArrayIndex = 0;
 	void assignDamageVars()
 	{
-		char partNameAssign[127];
-		//Assign part name to array
-		strcpy(partNameAssign, "$Nova::damageStatus[$damStatArr++, name] = '");
-		strcat(partNameAssign, partName);
-		strcat(partNameAssign, "';");
-		Console::eval(partNameAssign);
-		free(partNameAssign);
-
-		//Calculate the damge percent
-		int damageStatPercent = partDamage / partDamageMax * 100;
-
-		//Assign damge percentile to array
-		strcpy(partNameAssign, "$Nova::damageStatus[$damStatArr, damage] = '");
-		strcat(partNameAssign, tostring(damageStatPercent));
-		strcat(partNameAssign, "';");
-		Console::eval(partNameAssign);
-		free(partNameAssign);
-
-		//Assign damge max percentile to array
-		//strcpy(partNameAssign, "$Nova::damageStatus[$damStatArr, damageMax] = '");
-		//strcat(partNameAssign, tostring(partDamageMaxPercentile));
-		//strcat(partNameAssign, "';");
-		//Console::eval(partNameAssign);
-		//free(partNameAssign);
+		char varFuncName[MAX_PATH];
+		char varFuncDamage[MAX_PATH];
+		sprintf(varFuncName, "$partStatus[%d, name] = '%s';", partArrayIndex, partName);
+		sprintf(varFuncDamage, "$partStatus[%d, damage] = '%4.1f%%';", partArrayIndex, partDamage*100);
+		Console::eval(varFuncName);
+		Console::eval(varFuncDamage);
 	}
-	//NAKED void statusPartCalc2() {
-	//	__asm {
-	//		//push eax
-	//		//mov partName, eax
-	//		//pop eax
-	//
-	//		fld     dword ptr[ebx + 0x1C]
-	//		fdiv    dword ptr[ebx + 0x18]
-	//		fstp	[esp + 0x1C - 0x18]
-	//
-	//		//push eax
-	//		//mov eax, dword ptr[ebx + 0x1C]
-	//		//mov partDamagePercentile, eax
-	//		//pop eax
-	//
-	//		mov     edx, [ebx + 0x3C]
-	//		test    edx, edx
-	//		jz      __jz
-	//		fld     dword ptr[edx + 4]
-	//		fdiv    dword ptr[edx + 8]
-	//		fstp	[esp + 0x1C - 0x14]
-	//		mov     ecx, [ebx + 0x3C]
-	//		add     esp, 0xFFFFFFF8
-	//		fld     dword ptr[ecx + 8]
-	//		fstp	[esp + 0x24 - 0x24]
-	//		mov     edx, [ebx + 0x3C]
-	//		add     esp, 0xFFFFFFF8
-	//		fld     dword ptr[edx + 4]
-	//		fstp	[esp + 0x2C - 0x2C]
-	//		fld		[esp + 0x2C - 0x14]
-	//		fmul    fltMaxHealth
-	//		add     esp, 0xFFFFFFF8
-	//		fstp	[esp + 0x34 - 0x34]
-	//		add     esp, 0xFFFFFFF8
-	//		fld     dword ptr[ebx + 0x18]
-	//		fstp	[esp + 0x3C - 0x3C]
-	//		add     esp, 0x0FFFFFFF8
-	//		fld     dword ptr[ebx + 0x1C]
-	//		fstp	[esp + 44h - 0x44]
-	//		fld     fltMaxHealth
-	//		fmul	[esp + 0x44 - 0x18]
-	//		add     esp, 0xFFFFFFF8
-	//		fstp	[esp + 0x4C - 0x4C]
-	//		push    eax
-	//		push    aS41f30f30fArmo
-	//		push    ebp
-	//		call    fnEcho
-	//		add     esp, 0x3C
-	//		call assignDamageVars
-	//		jmp ptrStatusPartDamageCalcResume
-	//		__jz:
-	//		jmp ptrStatusInternalPartDamageCalc
-	//
-	//	}
-	//}
 
-	//void clearDamageStatArrCounter()
-	//{
-	//	Console::eval("deleteVariables('$damStatArr*'); ");
-	//}
-	//
-	//MultiPointer(fnDumpDamage, 0, 0, 0, 0x004662F8);
-	//MultiPointer(fnDumpDamageResume, 0, 0, 0, 0x00466308);
-	//CodePatch dumpdamageintercept = { fnDumpDamage, "", "\xE9_DDI", 5, false };
-	//NAKED void dumpDamageIntercept() {
-	//	__asm {
-	//		push	ebx
-	//		push	esi
-	//		push	edi
-	//		push	ebp
-	//		add		esp, 0xFFFFFFF4
-	//		mov		ebp, edx
-	//		mov		edi, eax
-	//		mov		[esp + 0x1C - 0x1C], ecx
-	//		xor		esi, esi
-	//
-	//		//Wipe the damStatArr global variable
-	//		call clearDamageStatArrCounter
-	//		jmp fnDumpDamageResume
-	//	}
-	//}
+	MultiPointer(ptrStatusPartDamageCalc, 0, 0, 0, 0x00466354);
+	MultiPointer(ptrStatusPartDamageCalcLoop, 0, 0, 0, 0x004663F1);
+	MultiPointer(loc_4663C0, 0, 0, 0, 0x004663C0);
+	CodePatch statuspartcalc = { ptrStatusPartDamageCalc, "", "\xE9SPDC", 5, false };
+	NAKED void statusPartCalc() {
+		__asm {
+			mov partName, eax //save our part name
+			mov partArrayIndex, esi
 
-	//MultiPointer(ptrStatusPartDamageCalc, 0, 0, 0, 0x0046634A);
-	//MultiPointer(ptrStatusPartDamageCalcResume, 0, 0, 0, 0x00466350);
-	//MultiPointer(ptrStatusPart, 0, 0, 0, 0x006E8AAC);
-	//MultiPointer(ptrStatusInternalPartDamageCalc, 0, 0, 0, 0x004663C0);
-	//CodePatch statuspartcalc = { ptrStatusPartDamageCalc, "", "\xE9SPDC", 5, false };
-	//NAKED void statusPartCalc() {
-	//	__asm {
-	//		push eax
-	//		mov partName, eax // Part name
-	//		pop eax
-	//		fld dword ptr [ebx + 0x1C]
-	//		push eax
-	//		mov eax, dword ptr [ebx + 0x1C] //Current hit points (float)
-	//		mov partDamage, eax
-	//		pop eax
-	//		fdiv dword ptr[ebx + 0x18]
-	//		push eax
-	//		mov eax, dword ptr [ebx + 0x18] //Max hit points (float)
-	//		mov partDamageMax, eax
-	//		pop eax
-	//
-	//		//push eax
-	//		//mov eax, [NovaGetDamageStatus]
-	//		//push eax
-	//		//call Console::eval
-	//		//add esp, 0x8
-	//		call assignDamageVars
-	//		mov eax, [esp + 0x1C + 0x1C]
-	//
-	//		jmp[ptrStatusPartDamageCalcResume]
-	//	}
-	//}
+			mov eax, [esp+ 0x1C - 0x18]
+			push eax
+			mov partDamage, eax
+			pop eax
 
-	//BuiltInFunction("Nova::getDamageStatus", _novaecho)
-	//{
-	//	//Console::echo("%s (%3.0f / %3.0f)", partName, partHealth, partMaxHealth);
-	//	if (strlen(partName))
-	//	{
-	//		char partNameAssign[127];
-	//		char partHealthAssign[127];
-	//		float partCurrentHealth = (partHealth / partMaxHealth) * 100;
-	//
-	//		//Assign part name to array
-	//		strcpy(partNameAssign, "$damStat[$damStatArr++, name] = '");
-	//		strcat(partNameAssign, partName);
-	//		strcat(partNameAssign, "';");
-	//		Console::eval(partNameAssign);
-	//		free(partNameAssign);
-	//
-	//		//Assign part health to array
-	//		strcpy(partHealthAssign, "$damStat[$damStatArr, health] = '");
-	//		strcat(partHealthAssign, tostring(partCurrentHealth));
-	//		strcat(partHealthAssign, "';");
-	//		Console::eval(partHealthAssign);
-	//		//Console::echo(partNameFormatted);
-	//		free(partHealthAssign);
-	//	}
-	//	//free(arrayIndex);
-	//	//Console::echo(partName);
-	//	//Console::echo(tostring(partHealth));
-	//	//Console::echo(tostring(partMaxHealth));
-	//	return 0;
-	//}
+			mov     edx, [ebx + 0x3C]
+			test    edx, edx
+			jz      internalComponent
+
+			fld     dword ptr[edx + 4]
+			fdiv    dword ptr[edx + 8]
+			fstp[esp + 0x1C - 0x14]
+
+			call assignDamageVars
+			mov eax, partName
+
+			jmp[ptrStatusPartDamageCalcLoop]
+
+			internalComponent:
+			jmp loc_4663C0
+		}
+	}
+
+	MultiPointer(ptrStatusPartInternDamageCalc, 0, 0, 0, 0x004663C3);
+	MultiPointer(ptrStatusPartInternDamageCalcResume, 0, 0, 0, 0x004663E2);
+	CodePatch statuspartinterncalc = { ptrStatusPartInternDamageCalc, "", "\xE9SPIN", 5, false };
+	float mul100 = 1;
+	NAKED void statusPartInternCalc() {
+		__asm {
+			fld     dword ptr[ebx + 0x18]
+			fstp[esp]
+			add     esp, 0xFFFFFFF8
+			fld     dword ptr[ebx + 0x1C]
+			fstp[esp]
+			fld mul100
+			fmul[esp + 0x2C - 0x18]
+			add     esp, 0xFFFFFFF8
+			fstp[esp]
+
+			mov eax, [esp]
+			push eax
+			mov partDamage, eax
+			pop eax
+
+			call assignDamageVars
+			mov eax, partName
+
+			jmp[ptrStatusPartInternDamageCalcResume]
+		}
+	}
+
+	MultiPointer(ptrStatusPartMute1, 0, 0, 0, 0x004663B6);
+	MultiPointer(ptrStatusPartMute1Resume, 0, 0, 0, 0x004663BB);
+	CodePatch statuspartcalcmute1 = { ptrStatusPartMute1, "", "\xE9SPM1", 5, false };
+	NAKED void statusPartCalcMute1() {
+		__asm {
+			call printf
+			jmp ptrStatusPartMute1Resume
+		}
+	}
+	MultiPointer(ptrStatusPartMute2, 0, 0, 0, 0x004663E9);
+	MultiPointer(ptrStatusPartMute2Resume, 0, 0, 0, 0x004663EE);
+	CodePatch statuspartcalcmute2 = { ptrStatusPartMute2, "", "\xE9SPM2", 5, false };
+	NAKED void statusPartCalcMute2() {
+		__asm {
+			call printf
+			jmp ptrStatusPartMute2Resume
+		}
+	}
 
 	BuiltInFunction("Nova::getRenderDevices", _getRenderDevices)
 	{
@@ -751,6 +667,38 @@ NAKED void clientOnMessage() {
 	}
 }
 
+char* gameInfo;
+void onGameInfoRecv()
+{
+	if (gameInfo != NULL)
+	{
+		Console::setVariable("Nova::gameInfo", gameInfo);
+		//Console::echo("GameInfo Size: %d", strlen(gameInfo));
+		if (Console::functionExists("onGameInfoRecv"))
+		{
+			Console::eval("onGameInfoRecv($Nova::gameInfo);");
+		}
+	}
+}
+
+//sprintf(crchash, "0000%x", lastFoundCRC);
+//Console::setVariable("Nova::textureCRC", crchash);
+//sprintf(crchash, "Memstar::addReplacement(\"0000%x\",\"%s\");", lastFoundCRC, Console::getVariable("Nova::textureName"));
+
+MultiPointer(ptrGameInfoRecv, 0, 0, 0, 0x00542E32);
+MultiPointer(ptrGameInfoRecvCont, 0, 0, 0, 0x00542E38);
+CodePatch gameinforecv = { ptrGameInfoRecv, "", "\xE9NOGI\x90", 6, false };
+NAKED void gameInfoRecv() {
+	__asm {
+		add esp, 0xFFFFFEEC
+		mov gameInfo, edx
+		mov dummy2, edx
+		call onGameInfoRecv
+		mov edx, dummy2
+		jmp ptrGameInfoRecvCont
+	}
+}
+
 NAKED void playerOnMessage() {
 	__asm {
 		mov [dummy], 0
@@ -969,7 +917,10 @@ BuiltInFunction("player::onMessage", _playeronmessage) { return 0; }
 				listdevices.DoctorRelative((u32)ListDevices, 1).Apply(true);
 
 				//dumpDamage Patches
-				//statuspartcalc.DoctorRelative((u32)statusPartCalc, 1).Apply(true);
+				statuspartcalc.DoctorRelative((u32)statusPartCalc, 1).Apply(true);
+				statuspartinterncalc.DoctorRelative((u32)statusPartInternCalc, 1).Apply(true);
+				statuspartcalcmute1.DoctorRelative((u32)statusPartCalcMute1, 1).Apply(true);
+				statuspartcalcmute2.DoctorRelative((u32)statusPartCalcMute2, 1).Apply(true);
 
 				//Input Event Calls
 				//onsim3Dmouseevent.DoctorRelative((u32)OnSim3DMouseEvent, 1).Apply(true);
@@ -1009,6 +960,9 @@ BuiltInFunction("player::onMessage", _playeronmessage) { return 0; }
 
 				//Server Events
 				vehicledamageevent.DoctorRelative((u32)vehicleDamageEvent, 1).Apply(true);
+
+				//Server Game Info
+				gameinforecv.DoctorRelative((u32)gameInfoRecv, 1).Apply(true);
 			}
 		}
 	} init;

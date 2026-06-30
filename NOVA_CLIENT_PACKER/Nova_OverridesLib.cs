@@ -111,6 +111,7 @@ function player::onRemove::modLoaderFunc(%player)
 {
     $clientToken[%player] = 0;
 }
+
 function player::onRemove(){}
 function player::onAdd(){}
 function player::onAdd::modLoaderFunc(%cli)
@@ -147,22 +148,22 @@ function player::onAdd::modLoaderFunc(%cli)
 //function MLVeh::OnMessage(%a)       {Nova::executeEvent("", vehicle, onMessage, %a);        vehicle::OnMessage(%a);       }
 //function MLVeh::OnAction(%a)        {Nova::executeEvent("", vehicle, onAction, %a);         vehicle::OnAction(%a);        }
 
-$Hardware::3D::Type1 = "3Dfx Chipset";
-$Hardware::3D::Callback1 = "OptionsVideo::setUpGlide();";
-$Hardware::3D::Type2 = "nVidia Riva TNT Chipset";
-$Hardware::3D::Callback2 = "OptionsVideo::setUpTNT();";
-$Hardware::3D::Type3 = "nVidia Riva TNT2 Chipset";
-$Hardware::3D::Callback3 = "OptionsVideo::setUpTNT2();";
-$Hardware::3D::Type4 = "i740 Chipset";
-$Hardware::3D::Callback4 = "OptionsVideo::setUpI740();";
-$Hardware::3D::Type5 = "S3 Savage 3D";
-$Hardware::3D::Callback5 = "OptionsVideo::setUpSavage3D();";
-$Hardware::3D::Type6 = "ATI Rage 128 Chipset";
-$Hardware::3D::Callback6 = "OptionsVideo::setUpRage128();";
-$Hardware::3D::Type7 = "Matrox G200 Chipset";
-$Hardware::3D::Callback7 = "OptionsVideo::setUpG200();";
-$Hardware::3D::Type8 = "Matrox G400 Chipset";
-$Hardware::3D::Callback8 = "OptionsVideo::setUpG400();";
+$Hardware::3D::Type[1] = "3Dfx Chipset";
+$Hardware::3D::Callback[1] = "OptionsVideo::setUpGlide();";
+$Hardware::3D::Type[2] = "nVidia Riva TNT Chipset";
+$Hardware::3D::Callback[2] = "OptionsVideo::setUpTNT();";
+$Hardware::3D::Type[3] = "nVidia Riva TNT2 Chipset";
+$Hardware::3D::Callback[3] = "OptionsVideo::setUpTNT2();";
+$Hardware::3D::Type[4] = "i740 Chipset";
+$Hardware::3D::Callback[4] = "OptionsVideo::setUpI740();";
+$Hardware::3D::Type[5] = "S3 Savage 3D";
+$Hardware::3D::Callback[5] = "OptionsVideo::setUpSavage3D();";
+$Hardware::3D::Type[6] = "ATI Rage 128 Chipset";
+$Hardware::3D::Callback[6] = "OptionsVideo::setUpRage128();";
+$Hardware::3D::Type[7] = "Matrox G200 Chipset";
+$Hardware::3D::Callback[7] = "OptionsVideo::setUpG200();";
+$Hardware::3D::Type[8] = "Matrox G400 Chipset";
+$Hardware::3D::Callback[8] = "OptionsVideo::setUpG400();";
 
 function OptionsVideo::setUpGenericOpenGL()
 {

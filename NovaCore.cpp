@@ -1375,7 +1375,6 @@ return(output);
 	MultiPointer(ptrSmackerVolume, 0, 0, 0, 0x004E5E3A);
 	MultiPointer(ptrSmackerVolumeCont, 0, 0, 0, 0x004E5E40);
 	CodePatch smackervolume = { ptrSmackerVolume,"","\xE9SMKV",5,false };
-	//float vehicleMassMathFloat1 = 0.050000001;
 	BuiltInVariable("pref::smackerVolume", float, prefsmackervolume, 1);
 	float div2 = 2;
 	NAKED void smackerVolume() {
@@ -1383,6 +1382,34 @@ return(output);
 			fadd prefsmackervolume
 			fdiv div2
 			jmp ptrSmackerVolumeCont
+		}
+	}
+
+	MultiPointer(ptrConsoleFontLoad, 0, 0, 0, 0x00593896);
+	CodePatch consolepft = { ptrConsoleFontLoad,"","\x90\x90\x90\x90",4,false };
+
+	char* consoleFont = "console.pft";
+	char consoleFontBuffer[256];
+	BuiltInFunction("Nova::setConsoleFont", _novasetconsolefont)
+	{
+		if (argc == 0)
+		{
+			Console::echo("%s( 'fontFile.pft' );", self);
+			return 0;
+		}
+		strncpy(consoleFontBuffer, argv[0], sizeof(consoleFontBuffer) - 1);
+		consoleFontBuffer[sizeof(consoleFontBuffer) - 1] = '\0';
+		consoleFont = consoleFontBuffer;
+		return "true";
+	}
+
+	MultiPointer(ptrConsoleResourceLoad, 0, 0, 0, 0x005938BC);
+	MultiPointer(ptrConsoleResourceLoadResume, 0, 0, 0, 0x005938C1);
+	CodePatch consoleresourceload = { ptrConsoleResourceLoad,"","\xE9_CRL",5,false };
+	NAKED void consoleResourceLoad() {
+		__asm {
+			mov edx, consoleFont
+			jmp ptrConsoleResourceLoadResume
 		}
 	}
 
@@ -1403,6 +1430,10 @@ return(output);
 
 			if (std::filesystem::exists("Nova.vol"))
 			{
+				//Always load console fonts
+				consolepft.Apply(true);
+				consoleresourceload.DoctorRelative((u32)consoleResourceLoad, 1).Apply(true);
+
 				//Simgui patches
 				simguislidercolor.DoctorRelative((u32)simguiSliderColor, 1).Apply(true);
 				//defaultStringTag.Apply(true);

@@ -1501,15 +1501,35 @@ function Nova::reloadScriptData()
 	deleteVariables("Net::*");
 	exec( "Sim.Strings.cs" );
 	exec( "sound.cs" );
+	
+	modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Projectiles &#8595;&#8595;&#8595;</b>" );
 	exec( "datProjectile.cs" );
+	
+	modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Weapons &#8595;&#8595;&#8595;</b>" );
 	exec( "datWeapon.cs" );
+	
+	modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Turrets &#8595;&#8595;&#8595;</b>" );
 	exec( "datTurret.cs" );
+	
+	modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Sensors &#8595;&#8595;&#8595;</b>" );
 	exec( "datSensor.cs" );
+	
+	modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Reactors &#8595;&#8595;&#8595;</b>" );
 	exec( "datReactor.cs" );
+	
+	modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Shields &#8595;&#8595;&#8595;</b>" );
 	exec( "datShield.cs" );
-	exec( "datEngine.cs" );
-	exec( "datIntMounts.cs" );
-	exec( "datArmor.cs");
-	exec( "Nova_datVehicle.cs" );
+	
+    modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Engines &#8595;&#8595;&#8595;</b>" );
+    exec( "datEngine.cs" );
+    
+    modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Internal Mounts &#8595;&#8595;&#8595;</b>" );
+    exec( "datIntMounts.cs" );
+    
+    modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Armors &#8595;&#8595;&#8595;</b>" );
+    exec( "datArmor.cs");
+    
+    modLoader::Logger::newEntry(info, "<b style=\"color:Orange;\">&#8595;&#8595;&#8595; Building Vehicles &#8595;&#8595;&#8595;</b>" );
+    exec( "Nova_datVehicle.cs" );
 	Nova::initConstructors();
 }

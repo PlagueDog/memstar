@@ -49,6 +49,7 @@ vt Nova.vol Nova_Lib.cs
 vt Nova.vol Nova_nocd.cs
 vt Nova.vol repath.cs
 vt Nova.vol Nova_LibExt.cs
+vt Nova.vol Nova_GuiLib.cs
 vt Nova.vol Nova_NetLib.cs
 vt Nova.vol Nova_OverridesLib.cs
 vt Nova.vol Nova_Databases.cs
@@ -145,6 +146,12 @@ vt Nova.vol logoWide.bmp
 vt NovaUI_smallText.object
 
 vt Nova.vol mainmenu.gui
+
+::Console Fonts
+vt Nova.vol if_mr_10b.pft
+vt Nova.vol if_mr_12b.pft
+vt Nova.vol if_mr_14b.pft
+vt Nova.vol if_mr_18b.pft
 
 vt Nova.vol reset_server_cache.object
 vt Nova.vol

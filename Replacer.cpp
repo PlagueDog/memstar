@@ -146,6 +146,11 @@ namespace Replacer {
 		if (Terrain::TexImageCheck(bmp->bitmapData))
 			return;
 
+		if (bmp->width > 256 || bmp->height > 256 || bmp->width < 2 || bmp->height < 2)
+		{
+			return;
+		}
+
 		lastFoundCRC = HashBytes(bmp->bitmapData, bmp->width * bmp->height);
 
 		//std::string ForceCapturing = Console::getVariable("Nova::ForceCapturing");

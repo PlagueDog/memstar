@@ -333,7 +333,7 @@ function Nova::sendVehicleData(%playerId)
 				}
 			}
 			//MOUNT POINTS
-			for(%ii=0;%ii<=12;%ii++)
+			for(%ii=0;%ii<=24;%ii++)
 			{
 				if(strlen($Net::herc[%i, newMountPoint, %ii]))
 				{
@@ -796,6 +796,9 @@ function remotemodloader::clientHandshake_CALLBACK(%cli, %hash)
 
 function waitroomGUI::onOpen::modloaderFunc()
 {	
+	$Dlg::Exit = *IDSTR_EXIT_SIM;
+	$Gui::OnSimExit = 'GuiLoadContentCtrl(simCanvas,"WaitRoom.gui");';
+
     nameVehicleControllerObjects();
     ffevent(0,0,0,0);
 	//schedule("if($pref::packetSize > 1000){$pref::packetSize = 1000;}",1);

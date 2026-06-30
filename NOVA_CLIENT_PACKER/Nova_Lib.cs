@@ -1,5 +1,5 @@
 $Nova::memCommit = "Mem Commit: 0582ff64";
-$Nova::Version = "Nova: Beta-v0.3";
+$Nova::Version = "Nova: Beta-v0.4";
 $Nversion = $version @ " " @ $Nova::Version @ " " @ $Nova::memCommit;
 
 $consoleworld::defaultsearchpath=$basepath;
@@ -583,6 +583,36 @@ function updateScrollList(%id)
     deleteObject("NamedGuiSet\\" @ %id @ "\\scrollUpdater");
 }
 
+function playGUI::onOpen::modLoaderFunc()
+{
+	if(isCampaign() && (isObject("ghostgroup/path1") || isObject("ghostgroup/path2") || isObject("ghostgroup/path3") || isObject("ghostgroup/path4") || isObject("ghostgroup/path5")))
+	{
+		$pref::spawnFadeIn = 1;
+		$pref::customTerrainVisbility = 0;
+		Nova::enableTerrainUpdates();
+	}
+	
+	if(isCampaign())
+	{
+		$pref::customTerrainVisbility = 0;
+		Nova::enableTerrainUpdates();
+	}
+	
+	if(strlen($client::tempPlayerName))
+	{
+		$client::name = $client::tempPlayerName;
+	}
+	
+	if(strlen($client::tempPlayerSquadName))
+	{
+		$client::squadName = $client::tempPlayerSquadName;
+	}
+	export("client::*", "playerPrefs.cs");
+	
+	$client::tempPlayerName = $client::name;
+	$client::tempPlayerSquadName = $client::squadName;
+}
+
 function mainmenuGUI::onOpen::modLoaderFunc()
 {   
 	if($previousGUI == SPMainGUI || $previousGUI == trainingGUI || $previousGUI == splashGUI || $previousGUI == introGUI)
@@ -639,6 +669,7 @@ function mainmenuGUI::onOpen::modLoaderFunc()
     purgeResources();
     newObject(TauntsVol, "taunts.vol");
 	
+	Nova::setConsoleFont("if_mr_10b.pft");
 }
 
 function slider_fov::onAction()
@@ -748,11 +779,29 @@ function modloadergui::onOpen::SlideOut()
     if(isObject(%NovaUI))
     {
 		String::Explode(Nova::getGuiObjectPosition(%NovaUI),",",guiPosition);
-        if($guiPosition[0] < 0)
-        {
-            setGuiObjectPosition(%NovaUI,$guiPosition[0]++, 0);
-			schedule("modloadergui::onOpen::SlideOut();", $novaUI::slideSpeed);
-        }
+		if(isObject(playgui) || isObject(mapviewgui) || isObject(editorgui))
+		{
+			%windowWidth = getWindowSize(width)/2;
+			%windowHeight = getWindowSize(height)/2;
+			%windowHeight2 = getWindowSize(height);
+			//if($guiPosition[0] < %windowWidth-256)
+			//{
+			//	setGuiObjectPosition(%NovaUI,$guiPosition[0]++, 0);
+			//	schedule("modloadergui::onOpen::SlideOut();", $novaUI::slideSpeed);
+			//}
+			setGuiObjectPosition(%NovaUI, -256, %windowHeight2);
+			Nova::guiObjectMove(%NovaUI, left, %windowWidth, 0);
+			Nova::guiObjectMove(%NovaUI, up, %windowWidth, $novaUI::slideSpeed);
+		}
+		else
+		{
+			//if($guiPosition[0] < 0)
+			//{
+			//	setGuiObjectPosition(%NovaUI,$guiPosition[0]++, 0);
+			//	schedule("modloadergui::onOpen::SlideOut();", $novaUI::slideSpeed);
+			//}
+			Nova::guiObjectMove(%NovaUI, left, 256, $novaUI::slideSpeed);
+		}
     }
 }
 
@@ -763,11 +812,29 @@ function modloadergui::onOpen::SlideOut_Misc()
     if(isObject(%NovaUImisc))
     {
 		String::Explode(Nova::getGuiObjectPosition(%NovaUImisc),",",guiPositionMisc);
-        if($guiPositionMisc[0] < 0)
-        {
-            setGuiObjectPosition(%NovaUImisc,$guiPositionMisc[0]++, 0);
-			schedule("modloadergui::onOpen::SlideOut_Misc();", $novaUI::slideSpeed);
-        }
+		if(isObject(playgui) || isObject(mapviewgui) || isObject(editorgui))
+		{
+			%windowWidth = getWindowSize(width)/2;
+			%windowHeight = getWindowSize(height)/2;
+			%windowHeight2 = getWindowSize(height);
+			//if($guiPosition[0] < %windowWidth)
+			//{
+			//	setGuiObjectPosition(%NovaUImisc,$guiPositionMisc[0]++, 0);
+			//	schedule("modloadergui::onOpen::SlideOut_Misc();", $novaUI::slideSpeed);
+			//}
+			setGuiObjectPosition(%NovaUImisc, -200, %windowHeight2);
+			Nova::guiObjectMove(%NovaUImisc, left, %windowWidth+200, 0);
+			Nova::guiObjectMove(%NovaUImisc, up, %windowWidth, $novaUI::slideSpeed);
+		}
+		else
+		{
+			//if($guiPositionMisc[0] < 0)
+			//{
+			//	setGuiObjectPosition(%NovaUImisc,$guiPositionMisc[0]++, 0);
+			//	schedule("modloadergui::onOpen::SlideOut_Misc();", $novaUI::slideSpeed);
+			//}
+			Nova::guiObjectMove(%NovaUImisc, left, 456, $novaUI::slideSpeed);
+		}
     }
 }
 
@@ -780,18 +847,8 @@ function modloadergui::onOpen::SlideIn()
 		String::Explode(Nova::getGuiObjectPosition(%NovaUI),",",guiPosition);
         if($guiPosition[0] > -256)
         {
-			setGuiObjectPosition(%NovaUI,$guiPosition[0]--, 0);
+			setGuiObjectPosition(%NovaUI,$guiPosition[0]--, $guiPosition[1]);
             schedule("modloadergui::onOpen::SlideIn();", $novaUI::slideSpeed);
-        }
-        else
-        {
-            //guipopdialog(simcanvas,0);
-            //guipopdialog(simcanvas,0);
-            //$zzSlideCloseInterrupt = false;
-            //if(isObject(editorGUI))
-            //{
-            //    clientCursorOn();
-            //}
         }
     }
 }
@@ -806,7 +863,7 @@ function modloadergui::onOpen::SlideIn_Misc()
 		String::Explode(Nova::getGuiObjectPosition(%NovaUImisc),",",guiPositionMisc);
         if($guiPositionMisc[0] > -454)
         {
-			setGuiObjectPosition(%NovaUImisc,$guiPositionMisc[0]--, 0);
+			setGuiObjectPosition(%NovaUImisc,$guiPositionMisc[0]--, $guiPosition[1]);
             schedule("modloadergui::onOpen::SlideIn_Misc();", $novaUI::slideSpeed);
         }
         else
@@ -1224,11 +1281,13 @@ function modloadergui::onOpen()
         //Slide out animation
 		%NovaMainFrame = "NamedGuiSet\\ModloaderUI";
 		%NovaUI = getGroup(%NovaMainFrame);
-		setGuiObjectPosition(%NovaUI,-356, 0);
+		//setGuiObjectPosition(%NovaUI,-356, 0);
+		setGuiObjectPosition(%NovaUI,-256, 0);
 		modloadergui::onOpen::SlideOut();
 		%NovaMainFrame = "NamedGuiSet\\NovaUImodular";
 		%NovaUImisc = getGroup(%NovaMainFrame);
-		setGuiObjectPosition(%NovaUImisc,-654, 0);
+		//setGuiObjectPosition(%NovaUImisc,-654, 0);
+		setGuiObjectPosition(%NovaUImisc,-200, 0);
 		modloadergui::onOpen::SlideOut_Misc();
         
         if(isObject(playGUI))
@@ -1994,11 +2053,15 @@ function NovaUI::initSettingsButtons()
 		
         NovaUI::addSetting(CHECK_FarLook,    		   *IDSTR_NOVA_UI_FAR_LOOK     		   ,IDFNT_LUCIDA_7_3, check, '$pref::farlook',      		  %prependFunc @ 'schedule("Nova::toggleFarLook();",0.1);', IDSTR_NOVA_HELP_FAR_LOOK);
         NovaUI::addSetting(CHECK_ShowDroneVehicles,    *IDSTR_NOVA_UI_SHOW_FACTORY_VEH     ,IDFNT_LUCIDA_7_3, check, '$pref::showDroneVehicles',      %prependFunc @ 'modloader::buildFactoryList();', IDSTR_NOVA_HELP_FACTORY_VEHICLES);
-        NovaUI::addSetting(CHECK_CockpitFadeIn,        *IDSTR_NOVA_UI_SPAWN_FADE_IN  	   ,IDFNT_LUCIDA_7_3, check, '$pref::spawnFadeIn',        	  %prependFunc);
+		if(!isCampaign())
+		{
+			NovaUI::addSetting(CHECK_CockpitFadeIn,        *IDSTR_NOVA_UI_SPAWN_FADE_IN  	   ,IDFNT_LUCIDA_7_3, check, '$pref::spawnFadeIn',        	  %prependFunc);
+		}
         NovaUI::addSetting(CHECK_CockpitShake,         *IDSTR_NOVA_UI_COCKPIT_SHAKE        ,IDFNT_LUCIDA_7_3, check, '$pref::cockpitShake',           %prependFunc @ 'schedule("Nova::toggleCockpitShake();",0.1);');
         NovaUI::addSetting(CHECK_CollisionMesh,        *IDSTR_NOVA_UI_COLLISION_MESH       ,IDFNT_LUCIDA_7_3, check, '$pref::collisionMesh',          %prependFunc @ 'schedule("Nova::toggleCollisionMesh();",0.1);', IDSTR_NOVA_HELP_COLLISION_MESH);
         NovaUI::addSetting(CHECK_SmoothTankAlign,      *IDSTR_NOVA_UI_TANK_ALIGNS          ,IDFNT_LUCIDA_7_3, check, '$pref::smoothTankSurfaceAlign', %prependFunc, IDSTR_NOVA_HELP_SMOOTH_TANK);
         NovaUI::addSetting(CHECK_AutoCenterMapView,    *IDSTR_NOVA_UI_AUTO_CENTER_MAPVIEW  ,IDFNT_LUCIDA_7_3, check, '$pref::autoCenterMapView',      %prependFunc, IDSTR_NOVA_HELP_MAP_CENTER);
+        NovaUI::addSetting(CHECK_VehicleSwapping,      *IDSTR_NOVA_UI_VEHICLE_SWAP		   ,IDFNT_LUCIDA_7_3, check, '$pref::vehicleSwap',      	  %prependFunc, IDSTR_NOVA_HELP_VEHICLE_SWAP);
         
 		if(isObject(playGUI))
 		{
@@ -2715,4 +2778,6 @@ function Nova::toggleFarLook()
 		Nova::disableFarLook();
 	}
 }
+
 Nova::toggleFarLook();
+Nova::unpatchBayesEditor();

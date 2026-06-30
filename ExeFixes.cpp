@@ -1625,6 +1625,7 @@ namespace ExeFixes {
 	MultiPointer(ptrTexCacheGetNameCont, 0, 0, 0, 0x0064CF13);
 	CodePatch texcachehandlemissingtex = { ptrTexCacheGetName, "", "\xE9TCMT", 5, false };
 	u32 prevTex1;
+	bool missingTexSurface;
 	NAKED void texCacheHandleMissingTex() {
 		__asm {
 			push ebx
@@ -1638,12 +1639,57 @@ namespace ExeFixes {
 
 			__usePrevTex:
 			mov edx, prevTex1
+			mov missingTexSurface, 1
 			mov ecx, [edx]
 			and ecx, 0xFFFFFFF0
 			jmp __continue
 
 			__continue:
 			jmp[ptrTexCacheGetNameCont]
+		}
+	}
+
+	MultiPointer(ptrInteriorRenderSurfaceType, 0, 0, 0, 0x006529CB);
+	MultiPointer(ptrInteriorRenderSurfaceTypeCont, 0, 0, 0, 0x006529D1);
+	CodePatch interiorsurfacerenderwhiteout = { ptrInteriorRenderSurfaceType, "", "\xE9INST", 5, false };
+	NAKED void interiorSurfaceRenderWhiteout() {
+		__asm {
+			cmp missingTexSurface, 1
+			je __je
+			mov     cl, 1
+			mov     eax, ebp
+			mov     dl, 1
+			mov missingTexSurface, 0
+			jmp ptrInteriorRenderSurfaceTypeCont
+
+			__je:
+			mov     cl, 1
+			mov     eax, ebp
+			mov     dl, 0
+			mov missingTexSurface, 0
+			jmp ptrInteriorRenderSurfaceTypeCont
+		}
+	}
+
+	MultiPointer(ptrDtsRenderSurfaceType, 0, 0, 0, 0x00652F5E);
+	MultiPointer(ptrDtsRenderSurfaceTypeCont, 0, 0, 0, 0x00652F64);
+	CodePatch dtssurfacerenderwhiteout = { ptrDtsRenderSurfaceType, "", "\xE9_DTT", 5, false };
+	NAKED void dtsSurfaceRenderWhiteout() {
+		__asm {
+			cmp missingTexSurface, 1
+			je __je
+			xor ecx, ecx
+			mov     dl, 1
+			mov     eax, esi
+			mov missingTexSurface, 0
+			jmp ptrDtsRenderSurfaceTypeCont
+
+			__je :
+			xor ecx, ecx
+			mov     dl, 0
+			mov     eax, esi
+			mov missingTexSurface, 0
+			jmp ptrDtsRenderSurfaceTypeCont
 		}
 	}
 
@@ -1667,6 +1713,7 @@ namespace ExeFixes {
 			cmp     dword ptr[edx], 0xFFFFFFFF
 			jz      __isCurrentDynamic
 			mov     eax, [edx + 4]
+			mov missingTexSurface, 1
 			jmp ptrTexCacheIsFromCurrentRoundCont
 
 			__isCurrentDynamic:
@@ -1693,6 +1740,7 @@ namespace ExeFixes {
 			mov edx, prevTex3
 			mov ecx, [edx]
 			and ecx, 0xFFFFFFF0
+			mov missingTexSurface, 1
 			jmp ptrTexCacheTouchEntryCont
 		}
 	}
@@ -1777,6 +1825,7 @@ namespace ExeFixes {
 
 			__usePrevTexture :
 			mov ebx, prevInteriorTex
+			mov missingTexSurface, 1
 			fild    dword ptr[ebx + 0x10]
 			fdivp   st(1), st
 			jmp ptrInteriorRenderTexCont
@@ -1795,6 +1844,7 @@ namespace ExeFixes {
 			jmp ptrDrawSurfaceFaceCont
 
 			__abort:
+			mov missingTexSurface, 1
 			pop edx
 			pop esi
 			pop ebx
@@ -1802,17 +1852,120 @@ namespace ExeFixes {
 		}
 	}
 
+	//Fix loading vehicles client-side on a server causing crashes
+	MultiPointer(ptrClientVehicleSpawnCrash1, 0, 0, 0, 0x0049FFFC);
+	MultiPointer(ptrClientVehicleSpawnCrash1Cont, 0, 0, 0, 0x004A0002);
+	CodePatch vehiclespawncrash1 = { ptrClientVehicleSpawnCrash1, "", "\xE9VCC1", 5, false };
+	NAKED void vehicleSpawnCrash1() {
+		__asm {
+			cmp edx, 0xFFFF
+			jle __jle
+			mov ecx, [edx + 0xE4]
+			jmp ptrClientVehicleSpawnCrash1Cont
+
+			__jle:
+			pop     edx
+			pop     esi
+			pop     ebx
+			retn
+		}
+	}
+
+	MultiPointer(ptrClientVehicleSpawnCrash2, 0, 0, 0, 0x0048450B);
+	MultiPointer(ptrClientVehicleSpawnCrash2Cont, 0, 0, 0, 0x00484512);
+	MultiPointer(ptrClientVehicleSpawnCrash2Return, 0, 0, 0, 0x00484512);
+	CodePatch vehiclespawncrash2 = { ptrClientVehicleSpawnCrash2, "", "\xE9VCC2", 5, false };
+	NAKED void vehicleSpawnCrash2() {
+		__asm {
+			cmp eax, 0
+			jz __jz
+			test    byte ptr[eax + 0x10], 3
+			setnz   cl
+			jmp ptrClientVehicleSpawnCrash2Cont
+
+			__jz :
+			jmp ptrClientVehicleSpawnCrash2Return
+		}
+	}
+
+	MultiPointer(ptrWaitroomDisconnect, 0, 0, 0, 0x00540DCD);
+	MultiPointer(ptrWaitroomDisconnectCont, 0, 0, 0, 0x00540DD2);
+	MultiPointer(ptrWaitroomDisconnectResume, 0, 0, 0, 0x00540DF7);
+	CodePatch waitroomdisconnectfix = { ptrWaitroomDisconnect, "", "\xE9WRDC", 5, false };
+	NAKED void waitroomDisconnectFix() {
+		__asm {
+			cmp edi, 0
+			jz __jz
+			mov     al, [edi + 0x58]
+			test    al, al
+			jmp ptrWaitroomDisconnectCont
+
+			__jz :
+			jmp ptrWaitroomDisconnectResume
+		}
+	}
+
+	MultiPointer(ptrMapviewRender, 0, 0, 0, 0x00512EA8);
+	MultiPointer(ptrMapviewRenderCont, 0, 0, 0, 0x00512EAD);
+	CodePatch mapviewrenderfix = { ptrMapviewRender, "", "\xE9MVRD", 5, false };
+	NAKED void mapviewRenderFix() {
+		__asm {
+			cmp edi, 0
+			jz __jz
+			mov edx, [edi + 0x3C]
+			xor ecx, ecx
+			jmp ptrMapviewRenderCont
+
+			__jz :
+			xor ecx, ecx
+			jmp ptrMapviewRenderCont
+		}
+	}
+
+	MultiPointer(ptrMapviewRenderUnk, 0, 0, 0, 0x0046C070);
+	MultiPointer(ptrMapviewRenderUnkCont, 0, 0, 0, 0x0046C079);
+	CodePatch mapviewrenderfixunk = { ptrMapviewRenderUnk, "", "\xE9MVRU", 5, false };
+	NAKED void mapviewRenderFixUnk() {
+		__asm {
+			cmp eax, 0
+			jz __jz
+			mov edx, [eax + 0x44]
+			mov eax, [eax + 0x620]
+			jmp ptrMapviewRenderUnkCont
+
+			__jz :
+			retn
+		}
+	}
+
 	struct Init {
 		Init() {
+
+			//Mapview Fix
+			mapviewrenderfix.DoctorRelative((u32)mapviewRenderFix, 1).Apply(true);
+			mapviewrenderfixunk.DoctorRelative((u32)mapviewRenderFixUnk, 1).Apply(true);
+
+			//Waitroom Disconnect Fix
+			waitroomdisconnectfix.DoctorRelative((u32)waitroomDisconnectFix, 1).Apply(true);
+
+			//Handle spawning client-side only vehicles while the client is spawned in the map
+			vehiclespawncrash1.DoctorRelative((u32)vehicleSpawnCrash1, 1).Apply(true);
+			vehiclespawncrash2.DoctorRelative((u32)vehicleSpawnCrash2, 1).Apply(true);
+
 			//Patches that handle missing textures with the OpenGL renderer
 			//if (std::filesystem::exists("Nova.vol"))
 			//{
 				texcachehandlemissingtex.DoctorRelative((u32)texCacheHandleMissingTex, 1).Apply(true);
+
+				//Render surfaces which are missing textures as white
+				interiorsurfacerenderwhiteout.DoctorRelative((u32)interiorSurfaceRenderWhiteout, 1).Apply(true);
+				dtssurfacerenderwhiteout.DoctorRelative((u32)dtsSurfaceRenderWhiteout, 1).Apply(true);
+
 				texcachehandlecurrentround.DoctorRelative((u32)texCacheHandleCurrentRound, 1).Apply(true);
 				texcachehandletouchentry.DoctorRelative((u32)texCacheHandleTouchEntry, 1).Apply(true);
 				texcachehandleopenglrender.DoctorRelative((u32)texCacheHandleOpenGLRender, 1).Apply(true);
-				gridblockrenderhandlebadpointers.DoctorRelative((u32)gridBlockRenderHandleBadPointers, 1).Apply(true);
-				gridblockrenderhandletextures.DoctorRelative((u32)gridBlockRenderHandleTextures, 1).Apply(true);
+				//gridblockrenderhandlebadpointers.DoctorRelative((u32)gridBlockRenderHandleBadPointers, 1).Apply(true);
+				//gridblockrenderhandletextures.DoctorRelative((u32)gridBlockRenderHandleTextures, 1).Apply(true);
 				handleinteriortex.DoctorRelative((u32)handleInteriorTex, 1).Apply(true);
 				rendersurfacehandlepointers.DoctorRelative((u32)renderSurfaceHandlePointers, 1).Apply(true);
 			//}
@@ -1832,7 +1985,7 @@ namespace ExeFixes {
 			weaponslotloadfix.DoctorRelative((u32)weaponSlotLoadFix, 1).Apply(true);
 
 			//Player vehicle AI pilot field exclude
-			aipilotfieldexclude.DoctorRelative((u32)AIPilotFieldExclude, 1).Apply(true);
+			//aipilotfieldexclude.DoctorRelative((u32)AIPilotFieldExclude, 1).Apply(true);
 
 			//MultiPointer(ptrNavRedirect, 0, 0, 0, 0x0058C322);
 			if (VersionSnoop::GetVersion() == VERSION::v001004) {

@@ -479,6 +479,7 @@ function gotoshellres()
 		OpenGL::restoreBitmapCtrl();
         setWindowSize(simcanvas, 640, 480);
     }
+	Nova::setConsoleFont("if_mr_10b.pft");
 }
 
 function Nova::createShellCullers()
@@ -791,6 +792,7 @@ function playGUI::onOpen::handleOpenGL()
 	}
     schedule('while(isObject("NamedGuiSet\\CANVAS_CULL_RIGHT")){deleteObject("NamedGuiSet\\CANVAS_CULL_RIGHT");}',0.1);
     schedule('while(isObject("NamedGuiSet\\CANVAS_CULL_BOTTOM")){deleteObject("NamedGuiSet\\CANVAS_CULL_BOTTOM");}',0.1);
+	Nova::determineConsoleFont();
 }
 
 function playGUI::onClose::handleOpenGL()
@@ -905,6 +907,7 @@ function waitroomGUI::onOpen::handleOpenGL()
 {
 	if($pref::shellScriptGL)
 	{
+		schedule("setposition(655, -1, 0, -1, 0, -90);",0.25);
 		renameObject(Nova::findGuiTagControl(waitroomgui, IDSTR_READY), WaitroomReadyButton);
 		Nova::disableFadeEvents();
 	}
