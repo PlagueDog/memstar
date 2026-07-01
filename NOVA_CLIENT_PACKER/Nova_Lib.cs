@@ -1,4 +1,4 @@
-$Nova::memCommit = "Mem Commit: 0582ff64";
+$Nova::memCommit = "Mem Commit: 380ca8cd";
 $Nova::Version = "Nova: Beta-v0.4";
 $Nversion = $version @ " " @ $Nova::Version @ " " @ $Nova::memCommit;
 
@@ -791,7 +791,7 @@ function modloadergui::onOpen::SlideOut()
 			//}
 			setGuiObjectPosition(%NovaUI, -256, %windowHeight2);
 			Nova::guiObjectMove(%NovaUI, left, %windowWidth, 0);
-			Nova::guiObjectMove(%NovaUI, up, %windowWidth, $novaUI::slideSpeed);
+			Nova::guiObjectMove(%NovaUI, up, %windowHeight+240, $novaUI::slideSpeed);
 		}
 		else
 		{
@@ -824,7 +824,7 @@ function modloadergui::onOpen::SlideOut_Misc()
 			//}
 			setGuiObjectPosition(%NovaUImisc, -200, %windowHeight2);
 			Nova::guiObjectMove(%NovaUImisc, left, %windowWidth+200, 0);
-			Nova::guiObjectMove(%NovaUImisc, up, %windowWidth, $novaUI::slideSpeed);
+			Nova::guiObjectMove(%NovaUImisc, up, %windowHeight+240, $novaUI::slideSpeed);
 		}
 		else
 		{
@@ -845,11 +845,24 @@ function modloadergui::onOpen::SlideIn()
 		%NovaMainFrame = "NamedGuiSet\\ModloaderUI";
 		%NovaUI = getGroup(%NovaMainFrame);
 		String::Explode(Nova::getGuiObjectPosition(%NovaUI),",",guiPosition);
-        if($guiPosition[0] > -256)
-        {
-			setGuiObjectPosition(%NovaUI,$guiPosition[0]--, $guiPosition[1]);
-            schedule("modloadergui::onOpen::SlideIn();", $novaUI::slideSpeed);
-        }
+		
+		%windowHeight = getWindowSize(height);
+		if(isObject(playgui) || isObject(mapviewgui) || isObject(editorgui))
+		{
+			if($guiPosition[1] < %windowHeight)
+			{
+				setGuiObjectPosition(%NovaUI,$guiPosition[0], $guiPosition[1]++);
+				schedule("modloadergui::onOpen::SlideIn();", $novaUI::slideSpeed);
+			}
+		}
+		else
+		{
+			if($guiPosition[0] > -256)
+			{
+				setGuiObjectPosition(%NovaUI,$guiPosition[0]--, $guiPosition[1]);
+				schedule("modloadergui::onOpen::SlideIn();", $novaUI::slideSpeed);
+			}
+		}
     }
 }
 
@@ -861,12 +874,25 @@ function modloadergui::onOpen::SlideIn_Misc()
 		%NovaMainFrame = "NamedGuiSet\\NovaUImodular";
 		%NovaUImisc = getGroup(%NovaMainFrame);
 		String::Explode(Nova::getGuiObjectPosition(%NovaUImisc),",",guiPositionMisc);
-        if($guiPositionMisc[0] > -454)
-        {
-			setGuiObjectPosition(%NovaUImisc,$guiPositionMisc[0]--, $guiPosition[1]);
-            schedule("modloadergui::onOpen::SlideIn_Misc();", $novaUI::slideSpeed);
-        }
-        else
+		
+		%windowHeight = getWindowSize(height);
+		if(isObject(playgui) || isObject(mapviewgui) || isObject(editorgui))
+		{
+			//if($guiPositionMisc[1] < %windowHeight)
+			//{
+				setGuiObjectPosition(%NovaUImisc,$guiPositionMisc[0], $guiPositionMisc[1]++);
+				schedule("modloadergui::onOpen::SlideIn_Misc();", $novaUI::slideSpeed);
+			//}
+		}
+		else
+		{
+			//if($guiPositionMisc[0] > -454)
+			//{
+				setGuiObjectPosition(%NovaUImisc,$guiPositionMisc[0]--, $guiPositionMisc[1]);
+				schedule("modloadergui::onOpen::SlideIn_Misc();", $novaUI::slideSpeed);
+			//}
+		}
+        if($guiPositionMisc[1] > %windowHeight || $guiPositionMisc[0] < -454)
         {
             guipopdialog(simcanvas,0);
             guipopdialog(simcanvas,0);
