@@ -13,7 +13,7 @@ namespace Licence {
 			Console::echo("%s for Starsiege", VER_PRODUCTNAME_STR);
 			Console::echo("------------------");
 			//Console::echo("Version: %s", VER_FILEVERSION_STR);
-			Console::echo("Built For Nova Version: 0.3 BETA", VER_FILEVERSION_STR);
+			Console::echo("Built For Nova Version: Beta 0.5", VER_FILEVERSION_STR);
 		}
 
 //#ifdef VER_SPECIAL_STR

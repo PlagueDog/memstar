@@ -761,11 +761,6 @@ function playGUI::onOpen::handleOpenGL()
         }
         Nova::AdjustLensflareBitmaps();
         Nova::handleCanvasAdjustments();
-        Nova::toggleCockpitShake(1);
-        Nova::toggleCollisionMesh(1);
-        //Nova::toggleSmoothTankAligns();
-        Nova::toggleCockpitShake();
-		Nova::determineShadows();
         
         //Refresh rain/snow objects to fix their color palette when using ShellScriptGL
         if($pref::GWC::SIM_FS_MODE == "Upscaled")
@@ -778,6 +773,12 @@ function playGUI::onOpen::handleOpenGL()
 			Nova::enableFadeEvents();
 		}
     }
+	
+    Nova::toggleCockpitShake(1);
+    Nova::toggleCollisionMesh(1);
+    //Nova::toggleSmoothTankAligns();
+    Nova::toggleCockpitShake();
+	Nova::determineShadows();
 	
 	//Make sure we don't soft lock into a black screen if we switch between the playgui and the mapviewgui too fast
 	if($previousGUI == mapviewGUI)

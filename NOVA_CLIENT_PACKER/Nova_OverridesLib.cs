@@ -92,14 +92,14 @@ function MLMissionEnd()
 	}
 }
 
-function vehicle::onAdd::modLoaderFunc(%id)
-{
-    %client = playerManager::vehicleIDtoPlayerNum(%id);
-    if(%client != 0)
-    {
-        remoteEval(%client, modloader::clientBroadcastVehicleSkin);
-    }
-}
+//function vehicle::onAdd::modLoaderFunc(%id)
+//{
+    // %client = playerManager::vehicleIDtoPlayerNum(%id);
+    // if(%client != 0)
+    // {
+        // remoteEval(%client, modloader::clientBroadcastVehicleSkin);
+    // }
+//}
 
 function MLplyr::onRemove(%cli)
 {

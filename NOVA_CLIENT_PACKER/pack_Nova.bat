@@ -146,6 +146,7 @@ vt Nova.vol logoWide.bmp
 vt NovaUI_smallText.object
 
 vt Nova.vol mainmenu.gui
+vt Nova.vol spmain.gui
 
 ::Console Fonts
 vt Nova.vol if_mr_10b.pft

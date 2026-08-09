@@ -1938,8 +1938,85 @@ namespace ExeFixes {
 		}
 	}
 
+	//Null pointer catchers for undefined campaign maps
+	MultiPointer(ptrInvalidCampaignMap1, 0, 0, 0, 0x00544B9E);
+	MultiPointer(ptrInvalidCampaignMap1Cont, 0, 0, 0, 0x00544BA7);
+	MultiPointer(dword_70CEA4, 0, 0, 0, 0x0070CEA4);
+	CodePatch invalidcampaignmapfix1 = { ptrInvalidCampaignMap1, "", "\xE9ICM1\x90", 6, false };
+	NAKED void invalidCampaignFix1() {
+		__asm {
+			mov edx, dword_70CEA4
+			mov edx, [edx]
+			cmp edx, 0
+			jz __jz
+			mov edx, [edx + 0xC]
+			jmp ptrInvalidCampaignMap1Cont
+
+			__jz :
+			retn
+		}
+	}
+
+	MultiPointer(ptrInvalidCampaignMap2, 0, 0, 0, 0x00544BF8);
+	MultiPointer(ptrInvalidCampaignMap2Cont, 0, 0, 0, 0x00544C01);
+	CodePatch invalidcampaignmapfix2 = { ptrInvalidCampaignMap2, "", "\xE9ICM2\x90", 6, false };
+	NAKED void invalidCampaignFix2() {
+		__asm {
+			mov ecx, dword_70CEA4
+			mov ecx, [ecx]
+			cmp ecx, 0
+			jz __jz
+			mov ecx, [ecx + 0x10]
+			jmp ptrInvalidCampaignMap2Cont
+
+			__jz :
+			retn
+		}
+	}
+
+	MultiPointer(ptrInvalidCampaignMap3, 0, 0, 0, 0x005081C3);
+	MultiPointer(ptrInvalidCampaignMap3Cont, 0, 0, 0, 0x005081C9);
+	MultiPointer(ptrInvalidCampaignMap3Retn, 0, 0, 0, 0x0050827F);
+	CodePatch invalidcampaignmapfix3 = { ptrInvalidCampaignMap3, "", "\xE9ICM3\x90", 6, false };
+	NAKED void invalidCampaignFix3() {
+		__asm {
+			mov ecx, dword_70CEA4
+			mov ecx, [ecx]
+			cmp ecx, 0
+			jz __jz
+			jmp ptrInvalidCampaignMap3Cont
+
+			__jz :
+			jmp ptrInvalidCampaignMap3Retn
+		}
+	}
+
+	MultiPointer(ptrInvalidCampaignMap4, 0, 0, 0, 0x0050810D);
+	MultiPointer(ptrInvalidCampaignMap4Cont, 0, 0, 0, 0x00508112);
+	CodePatch invalidcampaignmapfix4 = { ptrInvalidCampaignMap4, "", "\xE9ICM4", 5, false };
+	NAKED void invalidCampaignFix4() {
+		__asm {
+			mov eax, dword_70CEA4
+			mov eax, [eax]
+			cmp eax, 0
+			jz __jz
+			jmp ptrInvalidCampaignMap4Cont
+
+			__jz :
+			pop esi
+			pop ebx
+			retn
+		}
+	}
+
 	struct Init {
 		Init() {
+
+			//Fixes for missing/undefined campaign maps
+			invalidcampaignmapfix1.DoctorRelative((u32)invalidCampaignFix1, 1).Apply(true);
+			invalidcampaignmapfix2.DoctorRelative((u32)invalidCampaignFix2, 1).Apply(true);
+			invalidcampaignmapfix3.DoctorRelative((u32)invalidCampaignFix3, 1).Apply(true);
+			invalidcampaignmapfix4.DoctorRelative((u32)invalidCampaignFix4, 1).Apply(true);
 
 			//Mapview Fix
 			mapviewrenderfix.DoctorRelative((u32)mapviewRenderFix, 1).Apply(true);

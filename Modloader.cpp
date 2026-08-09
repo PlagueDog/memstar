@@ -1076,7 +1076,7 @@ namespace ModloaderMain {
 		return "true";
 	}
 
-	MultiPointer(fnCockpitShake, 0, 0, 0x0046A40C, 0x0046BE30);
+	MultiPointer(fnCockpitShake, 0, 0, 0, 0x0046BE30);
 	CodePatch cockpitShake = { fnCockpitShake, "\xC3", "\x53", 1, false };
 	BuiltInFunction("Nova::toggleCockpitShake", _novatogglecockpitshake)
 	{
@@ -1087,7 +1087,7 @@ namespace ModloaderMain {
 		}
 		else
 		{
-			cockpitShake.Apply(true);
+			cockpitShake.Apply(false);
 		}
 		return "true";
 	}
@@ -1156,12 +1156,12 @@ namespace ModloaderMain {
 	BuiltInFunction("fov", _fov) {
 		if (argc != 1)
 		{
-			Console::echo("%s( 50 - 120 );", self);
+			Console::echo("%s( 30 - 120 );", self);
 			return "false";
 		}
-		if (atoi(argv[0]) < 50 && atoi(argv[0]) > 120)
+		if (atoi(argv[0]) < 30 && atoi(argv[0]) > 120)
 		{
-			Console::echo("%s( 50 - 120 );", self);
+			Console::echo("%s( 30 - 120 );", self);
 			return "false";
 		}
 
@@ -3044,7 +3044,7 @@ namespace ModloaderMain {
 			//Spawn Fade-in
 			spawnfadein.DoctorRelative((u32)spawnFadeIn, 1).Apply(true);
 
-			//Increase the console arg cap to 64
+			//Increase the function arg cap to 64
 			consoleArgCap.Apply(true);
 
 			//glScaleF patch that uses $opengl::scaleX and $opengl::scaleY to adjust the scale of the gui

@@ -318,9 +318,9 @@ function Nova::guiOpen(%gui)
 	}
 	
 	//Execute our Nova scripts when the gui opens
+    eval(%gui @ "::onOpen::NovaFunction();");
     eval(%gui @ "::onOpen::modLoaderFunc();");
     eval(%gui @ "::onOpen::handleOpenGL();");
-    eval(%gui @ "::onOpen::NovaFunction();");
     eval(%gui @ "::onOpen::CampaignFunction();");
     Nova::executeEvent('', %gui , onOpen, '');
     
@@ -1194,6 +1194,8 @@ function vehdepotGUI::onClose::modLoaderFunc()
 
 function SPmainGUI::onOpen::modloaderFunc()
 {
+	schedule('if(!$_zzMissionFileEcho){echo("Current Mission Script: ", $consoleWorld::appendedSearchPath @ "\\" @ $temp @ ".cs");echo("Current Mission Map: ", $consoleWorld::appendedSearchPath @ "\\" @ $temp @ ".mis");}$_zzMissionFileEcho=1;', 0.1);
+	schedule('$_zzMissionFileEcho=0;',1);
     //Maintain compatibility with localization mods
     if(isObject(SPMAINGUI))
     {
@@ -1244,12 +1246,9 @@ function ProfileGUI::onSelectFace()
 {
     if(!isObject("ProfileGUI\\PrimaryButtons"))
     {
-		if($pref::GWC::SIM_FS_MODE == "Upscaled")
+		if($pref::shellScriptGL)
 		{
-			if($pref::shellScriptGL && $OpenGL::Active)
-			{
-				renameObject(getNextObject("ProfileGUI\\ScriptGL",0),"PrimaryButtons");
-			}
+			renameObject(getNextObject("ProfileGUI\\ScriptGL",0),"PrimaryButtons");
 		}
 		else
 		{
@@ -1286,12 +1285,9 @@ function ProfileGUI::onSelectFace()
 		{
 			newObject(CampaignFaceOverrideBox, Simgui::TestButton, $faceButtonPos[0], $faceButtonPos[1], 102, 102);
 		}
-		if($pref::GWC::SIM_FS_MODE == "Upscaled")
+		if(isObject("ProfileGUI\\ScriptGL"))
 		{
-			if($pref::shellScriptGL && $OpenGL::Active)
-			{
-				addToSet(getNextObject("ProfileGUI\\ScriptGL",0),CampaignFaceOverrideBox);
-			}
+			addToSet(getNextObject("ProfileGUI\\ScriptGL",0),CampaignFaceOverrideBox);
 		}
 		else
 		{

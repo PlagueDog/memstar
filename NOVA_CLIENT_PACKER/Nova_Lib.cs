@@ -1,5 +1,5 @@
-$Nova::memCommit = "Mem Commit: 380ca8cd";
-$Nova::Version = "Nova: Beta-v0.4";
+$Nova::memCommit = "Mem Commit: 88f31365";
+$Nova::Version = "Nova: Beta-v0.5";
 $Nversion = $version @ " " @ $Nova::Version @ " " @ $Nova::memCommit;
 
 $consoleworld::defaultsearchpath=$basepath;
@@ -39,12 +39,11 @@ function quit()
     export("modloader::*", "Nova_Config.cs");
     Nova::purgeVehicleFiles();
 	
-	deleteVariables("Net::*");
+	deleteVariables("Net*");
 	deleteVariables("Nova::HashTable*");
-	deleteVariables("zzmodloader::*");
+	deleteVariables("zzmodloader*");
 	deleteVariables("GLEX*");
 	deleteVariables("GL_*");
-	schedule("export(\"*\",\"clientDump.txt\");",0.05);
 	
     schedule("quitGame();", "0.1");
 }
@@ -583,7 +582,7 @@ function updateScrollList(%id)
     deleteObject("NamedGuiSet\\" @ %id @ "\\scrollUpdater");
 }
 
-function playGUI::onOpen::modLoaderFunc()
+function playGUI::onOpen::NovaFunction()
 {
 	if(isCampaign() && (isObject("ghostgroup/path1") || isObject("ghostgroup/path2") || isObject("ghostgroup/path3") || isObject("ghostgroup/path4") || isObject("ghostgroup/path5")))
 	{
@@ -594,6 +593,7 @@ function playGUI::onOpen::modLoaderFunc()
 	
 	if(isCampaign())
 	{
+		$pref::spawnFadeIn = 1;
 		$pref::customTerrainVisbility = 0;
 		Nova::enableTerrainUpdates();
 	}
@@ -703,12 +703,18 @@ function check_enforcemodloader_check::onAction()
     playsound(0,"sfx_spot_locking.wav", IDPRF_2D);
 }
 
-function loadingGUI::onOpen::modLoaderFunc()
+function loadingGUI::onOpen::modloaderFunc()
 {
-    //if($pref::packetSize > 1000)
-	//{
-	//	schedule("$pref::packetSize = 1000;",0.5);
-	//}
+	if(($previousGUI == saveloadgui || $previousGUI == spmaingui) && $pref::customTerrainVisbility)
+	{
+		$pref::customTerrainVisbility = 0;
+		$pref::spawnFadeIn = 1;
+		Nova::setTerrainVisibilities();
+	}
+    if($pref::packetSize > 1000)
+	{
+		schedule("$pref::packetSize = 1000;",0.5);
+	}
 	if($pref::packetSize < 100)
 	{
 		$pref::packetSize = 100;
@@ -731,7 +737,8 @@ function loadingGUI::onOpen::modLoaderFunc()
     HudManager::Multiplier("internals", _($pref::hudScale::internals,1));
     HudManager::Multiplier("timers",    _($pref::hudScale::timers,1));
     HudManager::Multiplier("config", _($pref::hudScale::config,1));
-    
+    Nova::externalSetCollMeshColors();
+	
     //Set rendering settings
     Nova::initFarWeather();
     OpenGL::initMipMapping();
@@ -764,11 +771,6 @@ function loadingGUI::onClose::modLoaderFunc()
     {
         allowVehicle(all,true);
     }
-}
-
-function loadingGUI::onOpen::modLoaderFunc()
-{
-	Nova::externalSetCollMeshColors();
 }
 
 $novaUI::slideSpeed = 0.0005;
@@ -2166,6 +2168,8 @@ function NovaUI::initSettingsButtons()
 		//VISUALS
 		NovaUI::addSetting(LABEL_VISUALS, *IDSTR_NOVA_UI_LABEL_VISUALS, IDFNT_EDITOR_ALT, label);
 		
+		if(!isCampaign())
+		{
         $_zzNovaUIsettingVertOffset-=8;
 		
 		NovaUI::addSliderSetting(SLIDER_terrainDetail, *IDSTR_NOVA_UI_TERRAIN_DETAIL, IDFNT_LUCIDA_7_3, 20, 200, _($pref::terrainDetail,120), '$pref::terrainDetail', 	  %prependFunc, IDSTR_NOVA_HELP_TERRAIN_DETAIL);
@@ -2176,6 +2180,11 @@ function NovaUI::initSettingsButtons()
 		
 		NovaUI::addSliderSetting(SLIDER_TerrainVisDist,*IDSTR_NOVA_UI_CUSTOM_TERRAIN_VIS_DIST,IDFNT_LUCIDA_7_3, 1000, 15000, _($pref::terrainVisDist,2500), '$pref::terrainVisDist', 		%prependFunc @ 'Nova::setTerrainVisibilities();');
 		$_zzNovaUIsettingVertOffset+=12;
+		}
+		else
+		{
+        $_zzNovaUIsettingVertOffset+=6;
+		}
 		
 		if($pref::GWC::SIM_FS_MODE == "Upscaled" && !$zzPendingReload && $Opengl::Active)
 		{
@@ -2524,7 +2533,55 @@ function splashGUI::onOpen::NovaFunction()
 	}
 }
 
+function missionBriefButton::onAction()
+{
+	Nova::campaignMissionError();
+}
 
+function missionShortBriefButton::onAction()
+{
+	Nova::campaignMissionError();
+}
+
+function missionSaveButton::onAction()
+{
+	Nova::campaignMissionError();
+}
+
+function Nova::campaignMissionError()
+{
+	if(!isFile($consoleWorld::appendedSearchPath @ "/" @ $temp @ ".cs"))
+	{
+		%missingScript = $consoleWorld::appendedSearchPath @ "\\" @ $temp @ ".cs";
+		%fileFail = true;
+	}
+	if(!isFile(String::Replace($consoleWorld::appendedSearchPath, "\\", "/") @ "/" @ $temp @ ".mis"))
+	{
+		%missingMap = $consoleWorld::appendedSearchPath @ "\\" @ $temp @ ".mis";
+		%fileFail = true;
+	}
+	
+	if(%fileFail)
+	{
+		schedule("guiload('spmain.gui');", 0);
+		IDFNT_FONTIS_12_4 = 00151063, "fontis12_6.pft";
+		%temp = *IDSTR_PRIORITY_MESG;
+		IDSTR_PRIORITY_MESG = 00130418, *IDSTR_NOVA_ERR_CAMPAIGN_MISSION;
+		if($temp != "<INVALID TAG>")
+		{
+			localMessageBox(*IDSTR_NOVA_ERR_CAMPAIGN_MISSION_MISSING @ %missingScript @ "\n" @ %missingMap @ "\n" @ *IDSTR_NOVA_ERR_CAMPAIGN_MISSION_DISABLE);
+		}
+		else
+		{
+			localMessageBox(*IDSTR_NOVA_ERR_CAMPAIGN_MISSION_INVALID @ *IDSTR_NOVA_ERR_CAMPAIGN_MISSION_DISABLE);
+		}
+		schedule("IDFNT_FONTIS_12_4 = 00151063, 'fontis12_4.pft';",0.1);
+		IDSTR_PRIORITY_MESG = 00130418, %temp;
+		schedule("control::setActive(missionBriefButton, false);", 0);
+		schedule("control::setActive(missionStartButton, false);", 0);
+		schedule("control::setActive(missionSaveButton, false);", 0);
+	}
+}
 
 
 //████████ ███████ ██   ██ ████████ ██    ██ ██████  ███████     ██   ██  █████  ███████ ██   ██ ███████ ██████  

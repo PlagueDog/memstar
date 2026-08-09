@@ -237,3 +237,8 @@ IDSTR_NOVA_UI_RELATIVE_SHIELD_RADAR = 135208, "Relative Sheld & Radar Displays";
 IDSTR_NOVA_SMACKER_VOLUME = 135209, "Smacker Video Volume";
 IDSTR_NOVA_UI_VEHICLE_SWAP = 135210, "Vehicle Swapping";
 IDSTR_NOVA_HELP_VEHICLE_SWAP = 135211, "Select and/or modify vehicle configs without destroying your active vehicle in a server. Vehicle changes will be applied when respawning.";
+
+IDSTR_NOVA_ERR_CAMPAIGN_MISSION_MISSING = 135212, "The following next mission files could not be found:\n\n";
+IDSTR_NOVA_ERR_CAMPAIGN_MISSION_DISABLE = 135213, "The save and briefing buttons have been disabled to prevent campaign softlocking.";
+IDSTR_NOVA_ERR_CAMPAIGN_MISSION_INVALID = 135214, "Invalid next mission defined by the previous mission's script.\n";
+IDSTR_NOVA_ERR_CAMPAIGN_MISSION = 135215, "CAMPAIGN MISSION ERROR";

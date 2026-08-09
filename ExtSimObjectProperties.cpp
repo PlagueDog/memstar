@@ -643,17 +643,27 @@ namespace ExtendedVariables
 	}
 
 	//Disable server terrain updates
-	MultiPointer(ptrSimTerrainForceUpdate, 0, 0, 0, 0x005838CA);
+	MultiPointer(ptrSimTerrainForceUpdate, 0, 0, 0, 0x00583712);
+	CodePatch disableterrainupdates = { ptrSimTerrainForceUpdate, "", "\xE9TFUP\x90", 6, false };
+	NAKED void disableTerrainUpdates() {
+		__asm {
+			pop edi
+			pop esi
+			pop ebx
+			retn
+		}
+	}
 	BuiltInFunction("Nova::disableTerrainUpdates", _novadisableterrainupdates)
 	{
-		CodePatch noUnpacks = { ptrSimTerrainForceUpdate, "", "\x90\x90\x90\x90\x90\x90\x90", 7, false };
-		noUnpacks.Apply(true);
+		//CodePatch noUnpacks = { ptrSimTerrainForceUpdate, "", "\x90\x90\x90\x90\x90\x90\x90", 7, false };
+		//noUnpacks.Apply(true);
+		disableterrainupdates.DoctorRelative((u32)disableTerrainUpdates, 1).Apply(true);
 		return "true";
 	}
 
 	BuiltInFunction("Nova::enableTerrainUpdates", _novaenableterrainupdates)
 	{
-		CodePatch allowUnpacks = { ptrSimTerrainForceUpdate, "", "\x8B\xC6\xE8\xDB\xB0\xFF\xFF", 7, false };
+		CodePatch allowUnpacks = { ptrSimTerrainForceUpdate, "", "\x8B\x4B\x10\x3B\x4B\x1C", 6, false };
 		allowUnpacks.Apply(true);
 		return "true";
 	}
