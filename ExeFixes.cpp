@@ -2009,8 +2009,27 @@ namespace ExeFixes {
 		}
 	}
 
+	//Fix for Keymap editor crashing when using language localization mods via Nova
+	MultiPointer(ptrKeymapLocalizationCrashFix, 0, 0, 0, 0x0050A6F9);
+	MultiPointer(ptrKeymapLocalizationCrashFixResume, 0, 0, 0, 0x0050A700);
+	MultiPointer(ptrKeymapLocalizationCrashFixRetn, 0, 0, 0, 0x0050A81A);
+	CodePatch keymaplocalfix = { ptrKeymapLocalizationCrashFix, "", "\xE9LLMC", 5, false };
+	NAKED void keymapLocalFix() {
+		__asm {
+			mov[ebp - 0x2C], 0x416
+			cmp esi, 0
+			jz recover
+			jmp ptrKeymapLocalizationCrashFixResume
+
+			recover:
+			jmp ptrKeymapLocalizationCrashFixRetn
+		}
+	}
+
 	struct Init {
 		Init() {
+			//Fix for Keymap editor crashing when using language localization mods via Nova
+			keymaplocalfix.DoctorRelative((u32)keymapLocalFix, 1).Apply(true);
 
 			//Fixes for missing/undefined campaign maps
 			invalidcampaignmapfix1.DoctorRelative((u32)invalidCampaignFix1, 1).Apply(true);

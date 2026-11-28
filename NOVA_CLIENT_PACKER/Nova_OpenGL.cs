@@ -368,7 +368,6 @@ function inputConfigGUI::onOpen::NovaFunction()
 		}
 	}
 }
-
 function mainmenuGUI::onOpen::handleOpenGL()
 {
 	$zzIsCampaign = false;

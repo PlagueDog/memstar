@@ -1,4 +1,4 @@
-$Nova::memCommit = "Mem Commit: 88f31365";
+$Nova::memCommit = "Mem Commit: 8725ed86";
 $Nova::Version = "Nova: Beta-v0.5";
 $Nversion = $version @ " " @ $Nova::Version @ " " @ $Nova::memCommit;
 
@@ -2071,8 +2071,10 @@ function NovaUI::initSettingsButtons()
         $_zzNovaUIsettingVertOffset-=8;
 
         NovaUI::addSliderSetting(SLIDER_cockpitFOV, *IDSTR_NOVA_FOV, IDFNT_LUCIDA_7_3, 65, 120, _($client::fov,65), '$client::fov');
+        NovaUI::addSliderSetting(SLIDER_xinputSensitivity, *IDSTR_NOVA_UI_XINPUT_SENS, IDFNT_LUCIDA_7_3, 2, 64, _($pref::XinputSensitivity,2), "pref::XinputSensitivity");
         $_zzNovaUIsettingVertOffset+=10;
-
+		NovaUI::addSetting(CHECK_xinputRightStick, *IDSTR_NOVA_UI_XINPUT_RIGHT_STICK, IDFNT_LUCIDA_7_3, check, "$pref::xinputRightStick",		  %prependFunc, IDSTR_NOVA_HELP_XINPUT_RIGHT_STICK);
+		
         NovaUI::addSetting(CHECK_RelativeDisplays,     *IDSTR_NOVA_UI_RELATIVE     		   ,IDFNT_LUCIDA_7_3, check, '$pref::relativeDamageStatus',   %prependFunc @ 'schedule("focusCamera(8);focusCamera(player);",0.05);', IDSTR_NOVA_HELP_RELATIVE);
         NovaUI::addSetting(CHECK_RelativeShieldRadar,  *IDSTR_NOVA_UI_RELATIVE_SHIELD_RADAR,IDFNT_LUCIDA_7_3, check, '$pref::relativeShieldRadar',    %prependFunc @ 'schedule("focusCamera(8);focusCamera(player);",0.05);', IDSTR_NOVA_HELP_RELATIVE_SHIELD_RADAR);
 		$_zzNovaUIsettingVertOffset-=14;
@@ -2235,7 +2237,7 @@ function NovaUI::initSettingsButtons()
         NovaUI::addSetting(CHECK_EchoMatchedTextures,    *IDSTR_NOVA_UI_VERBOSE_HASHED ,IDFNT_LUCIDA_7_3, check, '$pref::echoMatchedTextures', 			%prependFunc, IDSTR_NOVA_HELP_VERBOSE_HASHED);
         NovaUI::addSetting(CHECK_ShowMatchedTextures,    *IDSTR_NOVA_UI_RENDER_HASHED  ,IDFNT_LUCIDA_7_3, check, '$pref::showMatchedTextures', 			%prependFunc @ 'schedule("flushtexturecache(simcanvas);",0.1);', IDSTR_NOVA_HELP_RENDER_HASHED);
 		//$_zzNovaUIsettingVertOffset-=15;
-		NovaUI::addSetting(BUTTON_BayesEdit,  			 *IDSTR_NOVA_UI_BAYES_EDITOR   ,IDFNT_FONTIS_8_4, button, '', 									%prependFunc @ "Nova::initBayesEditor();");
+		//NovaUI::addSetting(BUTTON_BayesEdit,  			 *IDSTR_NOVA_UI_BAYES_EDITOR   ,IDFNT_FONTIS_8_4, button, '', 									%prependFunc @ "Nova::initBayesEditor();");
 		$_zzNovaUIsettingVertOffset+=5;
 		
 		if(!isObject(playGUI))
@@ -2840,16 +2842,6 @@ function Nova::loadTextureHashes(%directory)
 	$console::printLevel = %console::printLevel;
 }
 
-function Nova::initBayesEditor()
-{
-	if($Nova::bayesLoadedAlready)
-	{
-		localMessageBox(*IDSTR_NOVA_UI_BAYES_ERROR);
-		return;
-	}
-	Nova::loadBayesEditor();
-}
-
 function Nova::toggleFarLook()
 {
 	if($pref::farLook)
@@ -2863,4 +2855,3 @@ function Nova::toggleFarLook()
 }
 
 Nova::toggleFarLook();
-Nova::unpatchBayesEditor();

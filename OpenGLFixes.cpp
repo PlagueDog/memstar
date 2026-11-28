@@ -512,9 +512,9 @@ namespace OpenGLFixes
 			//tempPatch.Apply(true);
 			//gdi_opengl.DoctorRelative((u32)GDI_OpenGL, 1).Apply(true);
 
-			//Optimized cache sizes and indices (Fixes terrain artifacts)
-			surfacetexturecachegetarena.DoctorRelative((u32)SurfaceTextureCacheGetArena, 1).Apply(true);
-			bitmapcaching.DoctorRelative((u32)BitmapCaching, 1).Apply(true);
+			//Optimized cache sizes and indices (Fixes terrain artifacts) (Temporarily disabled for testing against AMD GPU texture artifacts)
+			//surfacetexturecachegetarena.DoctorRelative((u32)SurfaceTextureCacheGetArena, 1).Apply(true);
+			//bitmapcaching.DoctorRelative((u32)BitmapCaching, 1).Apply(true);
 
 			//Surface_TextureCache_sm_cacheMagic.Apply(true);
 			//interiorsurfacerendering.Apply(true);

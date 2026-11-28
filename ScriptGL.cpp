@@ -183,6 +183,9 @@ namespace ScriptGL {
 			char* novafunction = (pre_or_post) ?
 				"ScriptGL::nova::onPostDraw" : "ScriptGL::nova::onPreDraw";
 
+			char* gamepadfunction = (pre_or_post) ?
+				"ScriptGL::gamepad::onPostDraw" : "ScriptGL::gamepad::onPreDraw";
+
 			Vector2i screen;
 			Fear::getScreenDimensions(&screen);
 			String2 dim;
@@ -214,6 +217,11 @@ namespace ScriptGL {
 				Console::execFunction(1, novafunction, dim.c_str());
 			}
 
+			//For gamepad specific draws
+			if (Console::functionExists(gamepadfunction))
+			{
+				Console::execFunction(1, gamepadfunction, dim.c_str());
+			}
 		}
 		if (pre_or_post == __SCRIPTGL_POSTDRAW__)
 			mLastGLDraw = (ticks);

@@ -303,7 +303,7 @@ namespace Intercepts {
 	void CursorRestraints()
 	{
 		Console::execFunction(0, "Nova::containCursor");
-		Console::execFunction(0, "Nova::onCursorMove");
+		//Console::execFunction(0, "Nova::onCursorMove");
 	}
 
 	MultiPointer(ptrMouseMove, 0, 0, 0x005C26A3, 0x005C5EBF);

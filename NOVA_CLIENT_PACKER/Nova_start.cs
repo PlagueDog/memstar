@@ -345,6 +345,7 @@ function Nova::queryReplacementFile(%file)
     exec("Nova_OverridesLib.cs");
     exec("Nova_Campaign.cs");
     exec("Nova_PlayerSkins.cs");
+    exec("Nova_GamepadLib.cs");
 	Nova::loadTextureHashes();
 	
     // No CD patch for both SSP and Complete

@@ -54,6 +54,7 @@ vt Nova.vol Nova_NetLib.cs
 vt Nova.vol Nova_OverridesLib.cs
 vt Nova.vol Nova_Databases.cs
 vt Nova.vol Nova_OpenGL.cs
+vt Nova.vol Nova_GamepadLib.cs
 ::vt Nova.vol Nova_IRC.cs
 vt Nova.vol Nova_datload.cs
 vt Nova.vol Nova_datVehicle.cs

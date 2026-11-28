@@ -644,50 +644,50 @@ return(output);
 		}
 	}
 
-	BuiltInVariable("nova::bayesLoadedAlready", bool, novabayesloadedalready, 0);
-	MultiPointer(ptrUnk_Bayes, 0, 0, 0, 0x00445E8A);
-	MultiPointer(ptrUnk_BayesResume, 0, 0, 0, 0x00445E92);
-	MultiPointer(ptrInitBayesEdit, 0, 0, 0, 0x00445EC4);
-	CodePatch bayesInitPatch = { 0x00445FD3,"\x0F\x83\x80\x00\x00\x00","\x90\x90\x90\x90\x90\x90",6,false };
-	CodePatch manualbayesedit = { ptrUnk_Bayes,"","\xE9MBAYE",5,false };
-	int bayesEditLoadBool = 0;
-	int bayesEditLoadedOnce = 0;
-	NAKED void manualBayesEdit() {
-		__asm {
-			cmp bayesEditLoadBool, 1
-			je __loadBaysEdit
-			sub ecx, 0x401
-			jz __loadBaysEdit
-			jmp ptrUnk_BayesResume
-
-			__loadBaysEdit:
-			mov bayesEditLoadBool, 0
-			call ptrInitBayesEdit
-			mov novabayesloadedalready, 1
-			retn
-		}
-	}
-
-	BuiltInFunction("Nova::unpatchBayesEditor", _novaunpatchbayeseditor)
-	{
-		bayesInitPatch.Apply(false);
-		return "true";
-	}
-
-	BuiltInFunction("Nova::patchBayesEditor", _novapatchbayeseditor)
-	{
-		bayesInitPatch.Apply(true);
-		return "true";
-	}
-
-	BuiltInFunction("Nova::loadBayesEditor", _novaloadbayeseditor)
-	{
-		bayesEditLoadBool = 1;
-		Console::eval("Nova::patchBayesEditor();newObject(BayesInitObject, Turret, 1);");
-		Console::eval("schedule('deleteObject(BayesInitObject);',0.1);");
-		Console::eval("schedule('Nova::unpatchBayesEditor();',0.2);");
-		return "true";
-	}
+	//BuiltInVariable("nova::bayesLoadedAlready", bool, novabayesloadedalready, 0);
+	//MultiPointer(ptrUnk_Bayes, 0, 0, 0, 0x00445E8A);
+	//MultiPointer(ptrUnk_BayesResume, 0, 0, 0, 0x00445E92);
+	//MultiPointer(ptrInitBayesEdit, 0, 0, 0, 0x00445EC4);
+	//CodePatch bayesInitPatch = { 0x00445FD3,"\x0F\x83\x80\x00\x00\x00","\x90\x90\x90\x90\x90\x90",6,false };
+	//CodePatch manualbayesedit = { ptrUnk_Bayes,"","\xE9MBAYE",5,false };
+	//int bayesEditLoadBool = 0;
+	//int bayesEditLoadedOnce = 0;
+	//NAKED void manualBayesEdit() {
+	//	__asm {
+	//		cmp bayesEditLoadBool, 1
+	//		je __loadBaysEdit
+	//		sub ecx, 0x401
+	//		jz __loadBaysEdit
+	//		jmp ptrUnk_BayesResume
+	//
+	//		__loadBaysEdit:
+	//		mov bayesEditLoadBool, 0
+	//		call ptrInitBayesEdit
+	//		mov novabayesloadedalready, 1
+	//		retn
+	//	}
+	//}
+	//
+	//BuiltInFunction("Nova::unpatchBayesEditor", _novaunpatchbayeseditor)
+	//{
+	//	bayesInitPatch.Apply(false);
+	//	return "true";
+	//}
+	//
+	//BuiltInFunction("Nova::patchBayesEditor", _novapatchbayeseditor)
+	//{
+	//	bayesInitPatch.Apply(true);
+	//	return "true";
+	//}
+	//
+	//BuiltInFunction("Nova::loadBayesEditor", _novaloadbayeseditor)
+	//{
+	//	bayesEditLoadBool = 1;
+	//	Console::eval("Nova::patchBayesEditor();newObject(BayesInitObject, Turret, 1);");
+	//	Console::eval("schedule('deleteObject(BayesInitObject);',0.1);");
+	//	Console::eval("schedule('Nova::unpatchBayesEditor();',0.2);");
+	//	return "true";
+	//}
 
 	MultiPointer(ptrVehicleOnAction, 0, 0, 0, 0x00484234); //4 bytes
 	MultiPointer(ptrVehicleOnAction_Cloak, 0, 0, 0, 0x004843D7);
@@ -949,11 +949,51 @@ return(output);
 		}
 	}
 
+	BuiltInFunction("client::sendMouseButtonInput", _clientmousebuttoninput)
+	{
+		if (argc != 1)
+		{
+			Console::echo("%s( [left|middle|right] )", self);
+			return 0;
+		}
+		INPUT ip;
+		ip.type = INPUT_MOUSE;
+		ip.mi.dx = 0;
+		ip.mi.dy = 0;
+		ip.mi.mouseData = 0;
+		ip.mi.time = 0;
+		ip.mi.dwExtraInfo = 0;
+
+		std::string input = argv[0];
+		if (input.compare("left") == 0)
+		{
+			ip.mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+			SendInput(1, &ip, sizeof(INPUT));
+			ip.mi.dwFlags = MOUSEEVENTF_LEFTUP;
+			SendInput(1, &ip, sizeof(INPUT));
+		}
+		else if (input.compare("right") == 0)
+		{
+			ip.mi.dwFlags = MOUSEEVENTF_RIGHTDOWN;
+			SendInput(1, &ip, sizeof(INPUT));
+			ip.mi.dwFlags = MOUSEEVENTF_RIGHTUP;
+			SendInput(1, &ip, sizeof(INPUT));
+		}
+		else if(input.compare("middle") == 0)
+		{
+			ip.mi.dwFlags = MOUSEEVENTF_MIDDLEDOWN;
+			SendInput(1, &ip, sizeof(INPUT));
+			ip.mi.dwFlags = MOUSEEVENTF_MIDDLEUP;
+			SendInput(1, &ip, sizeof(INPUT));
+		}
+		return "true";
+	}
+
 	BuiltInFunction("client::sendKeyInput", _clientsendkeyinput)
 	{
 		if (argc != 1)
 		{
-			Console::echo("%s( [up|down|left|right|tab|enter|grave] )");
+			Console::echo("%s( [up|down|left|right|tab|enter|grave|escape] )", self);
 			return 0;
 		}
 
@@ -1006,6 +1046,12 @@ return(output);
 			ip.ki.dwFlags = KEYEVENTF_SCANCODE;
 			ip.ki.wScan = 0x29;
 		}
+
+		else if (input.compare("escape") == 0)
+		{
+			ip.ki.dwFlags = KEYEVENTF_SCANCODE;
+			ip.ki.wScan = 0x01;
+		}
 		SendInput(1, &ip, sizeof(INPUT));
 
 		//EXTENDEDKEY
@@ -1020,6 +1066,7 @@ return(output);
 			ip.ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP;
 		}
 
+		ip.ki.dwFlags = KEYEVENTF_KEYUP;
 		SendInput(1, &ip, sizeof(INPUT));
 		return "true";
 	}
@@ -1450,9 +1497,9 @@ return(output);
 				SoftwareMode_BitmapDatabasePadSize.Apply(true);
 				SoftwareMode_BitmapDataSize.Apply(true);
 
-				//Manual triggering of the Bayesian Network Editor (AI)
-				manualbayesedit.DoctorRelative((u32)manualBayesEdit, 1).Apply(true);
-				bayesInitPatch.Apply(true);
+				//Manual triggering of the Bayesian Network Editor (AI) (Currently Disable until a better method of loading the editor is found)
+				//manualbayesedit.DoctorRelative((u32)manualBayesEdit, 1).Apply(true);
+				//bayesInitPatch.Apply(true);
 
 				//GPU info
 				gpuinfo.DoctorRelative((u32)gpuInfo, 1).Apply(true);
