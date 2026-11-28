@@ -1,5 +1,5 @@
-$Nova::memCommit = "Mem Commit: 8725ed86";
-$Nova::Version = "Nova: Beta-v0.5";
+$Nova::memCommit = "Mem Commit: 03a7e742";
+$Nova::Version = "Nova: Beta-v0.6";
 $Nversion = $version @ " " @ $Nova::Version @ " " @ $Nova::memCommit;
 
 $consoleworld::defaultsearchpath=$basepath;
